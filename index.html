@@ -1,0 +1,649 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Wander AR · Midpoint discussion</title>
+<style>*{box-sizing:border-box}
+:root{--ink:#171717;--muted:#555;--line:#cfcfcf;--pad:clamp(24px,5.6vw,130px);--body:min(1.62vw,2.85vh,32px);--small:max(14px,calc(var(--body)*.77));--gap:min(3.1vh,2vw);font:var(--body)/1.36 Arial,"Liberation Sans",sans-serif;color:var(--ink);background:white}
+body{margin:0;min-height:100svh;display:flex;flex-direction:column}
+a,button{font:inherit;color:inherit;text-underline-offset:.17em}
+button,a.btn{appearance:none;background:white;border:1px solid #888;border-radius:3px;cursor:pointer;padding:.48em .86em;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:.46em;font-size:var(--small);font-weight:550;line-height:1.23;min-height:2.35em}
+button:hover,a.btn:hover,.rowlink:hover,.indexlink:hover{background:#eee;color:black}
+button[aria-pressed=true],.btn.primary,button.primary{color:white;background:var(--ink);border-color:var(--ink)}
+button:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:3px double black;outline-offset:4px}
+header,footer{padding:0 var(--pad);display:flex;align-items:center;gap:1em;font-size:var(--small);min-height:clamp(56px,8vh,90px)}
+header{border-bottom:1px solid #ddd}
+.brand{font-size:1.13em;display:flex;align-items:center;gap:.55em;text-decoration:none;letter-spacing:-.025em;font-weight:bold}
+.mast{color:var(--muted);padding-left:1.1em;border-left:1px solid #bbb}
+nav{margin-left:auto;display:flex;gap:.25em}
+nav button,.close,.plain{border:0}
+main{flex:1;display:flex;outline:0}
+.slide{width:100%;max-width:2180px;margin:auto;padding:var(--gap) var(--pad);display:flex;flex-direction:column;gap:var(--gap)}
+h1,h2,h3,p,figure{margin:0}
+h1{font-size:2.33rem;font-weight:600;letter-spacing:-.043em;line-height:1.08;text-wrap:balance;max-width:29em}
+h2{font-size:1.28rem;letter-spacing:-.025em;line-height:1.16}
+h3{font-size:1rem}
+.eyebrow,.label{font-size:var(--small);font-weight:bold;letter-spacing:.1em;text-transform:uppercase;color:#505050}
+.eyebrow{display:flex;gap:.9em;align-items:center}
+.eyebrow:before{content:'';width:2.4em;height:2px;background:currentColor}
+.small,figcaption,small{font-size:var(--small);color:var(--muted);line-height:1.4}
+.split,.thirds,.pair{display:grid;gap:4vw;align-items:center;grid-template-columns:1fr 1fr}
+.thirds{grid-template-columns:repeat(3,1fr);align-items:start;gap:3.8vw}
+.pair{align-items:start}
+.stack{display:flex;align-items:stretch;flex-direction:column;gap:.68rem}
+.tight{gap:.33rem}
+.flow{display:flex;align-items:center;flex-wrap:wrap;gap:.5em}
+figure svg,.ill svg{display:block;width:100%;height:100%;overflow:visible;font-family:Arial,sans-serif}
+.hero{grid-template-columns:1.07fr 1fr;gap:1.5vw}
+.hero h1{font-size:5rem;letter-spacing:-.067em;margin:.18em 0 .09em}
+.subtitle{font-size:1.6rem;letter-spacing:-.03em;line-height:1.22}
+.by{margin-top:3.5rem}
+.hero .ill{height:56vh}
+.bigart{height:42vh}
+.icon{height:19vh}
+.rule{border-top:1px solid var(--line);padding-top:.85rem}
+.line{display:grid;grid-template-columns:23% 1fr auto;gap:1.35em;align-items:baseline;padding:.91rem 0;border-top:1px solid var(--line);text-decoration:none}
+.line:last-child{border-bottom:1px solid var(--line)}
+.line b{letter-spacing:-.015em}
+.line p{max-width:48em}
+.line .small{margin-top:.25em}
+.rowlink{padding-left:.32rem;padding-right:.32rem}
+.arrow{align-self:center;font-size:1.25em}
+.goal{border-top:1px solid var(--line);padding:.66em 0;font-size:1.12em}
+.route{display:grid;grid-template-columns:46% 1fr;align-items:center;gap:1.05em}
+.route .ill{height:30vh}
+.route p{min-height:5.5em}
+.tabs{display:flex;flex-wrap:wrap;gap:.35em}
+.center{justify-content:center;text-align:center}
+.columns{display:grid;grid-template-columns:29% 1fr;gap:4vw;align-items:start}
+.side{display:flex;flex-direction:column;align-items:stretch;gap:.3em}
+.side button{justify-content:space-between;font-size:.95rem;text-align:left;border-color:#ccc}
+.big{font-size:1.36rem;letter-spacing:-.026em;line-height:1.24}
+.statement{font-size:1.18rem;line-height:1.35}
+.list p{border-top:1px solid var(--line);padding:.64em 0}
+.chart{display:grid;gap:.52em}
+.bar{display:grid;grid-template-columns:47% 1fr 3em;align-items:center;gap:.6em;font-size:.86rem;line-height:1.16}
+.bar i{display:block;background:#eee;height:.75em}
+.bar i span{display:block;height:100%;background:#262626}
+.bar b{text-align:right;font-variant-numeric:tabular-nums}
+.chart h2{font-size:1.07rem}
+.chart .small{margin-bottom:.38em}
+.data{gap:4vw}
+.summary p{line-height:1.45}
+.summary .ill{height:15vh}
+.summary a{font-size:var(--small)}
+.book{grid-template-columns: .86fr 1.14fr;gap:3vw;align-items:center}
+.leaf{padding-left:3vw;border-left:1px solid var(--line);text-align:center}
+.leaf .ill{height:31vh}
+.leaf .small{min-height:2.75em;color:#303030}
+.leaf .tabs{justify-content:center}
+.proof a,.proof button{font-size:var(--small)}
+.turn .leaf{transform-origin:left;animation:turn .28s ease-out}
+@keyframes turn{from{transform:perspective(1100px) rotateY(-24deg);opacity:.55}to{transform:none;opacity:1}}
+footer{border-top:1px solid #ccc;position:relative}
+.meter{position:absolute;top:-2px;height:3px;background:var(--ink);left:0}
+.pos{font-variant-numeric:tabular-nums;font-weight:bold}
+.push{margin-left:auto}
+footer a.btn{min-width:3em}
+footer .next{min-width:10em;justify-content:space-between}
+dialog{padding:1.7rem;width:min(740px,94vw);max-height:87svh;color:inherit;border:1.5px solid #333;font-size:max(17px,.85rem);line-height:1.5}
+dialog::backdrop{background:#0006}
+dialog .close{float:right;font-size:1.6em;min-height:1em;padding:.1em .38em;position:sticky;top:0}
+dialog h2{margin:0 2em .7em 0}
+dialog h3{margin-top:1.1em;margin-bottom:.3em}
+dialog p{white-space:pre-line;margin:.65em 0}
+.indexlink{display:block;padding:.42em 0;text-decoration:none;border-bottom:1px solid #ddd}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#print{display:none}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:850px),(max-aspect-ratio:6/5){
+:root{--body:clamp(17px,2.65vw,23px);--gap:24px;--pad:5vw}
+.mast{display:none}.slide{padding-block:34px}h1{font-size:2rem}.hero h1{font-size:3.8rem}.hero .ill,.bigart{height:32vh}.subtitle{font-size:1.32rem}.by{margin-top:1.8rem}
+.route{grid-template-columns:1fr}.route .ill{height:20vh}.leaf .ill{height:25vh}.line{grid-template-columns:26% 1fr auto;gap:.6em}.line .small{font-size:.88rem}
+}
+@media(max-width:680px){
+header,footer{gap:.45em;padding:8px 4vw;flex-wrap:wrap}nav{gap:0}nav button{padding:.5em}.brand svg{display:none}.brand{font-size:1em}
+.split,.thirds,.pair,.columns,.route,.book{grid-template-columns:1fr;gap:1.35rem}
+.hero .ill{order:-1;height:29vh}.hero h1{font-size:3.45rem}.by{margin-top:1.5rem}
+.line{grid-template-columns:1fr auto;gap:.28rem}.line>div,.line>p{grid-column:1}.arrow{grid-column:2;grid-row:1/3}
+.side{flex-direction:row;flex-wrap:wrap}.side button{font-size:var(--small)}.leaf{border:0;border-top:1px solid #ccc;padding:1.1em 0 0}
+.route p,.leaf .small{min-height:0}.route{gap:.55em}.route .ill{height:23vh}.icon,.summary .ill{height:16vh}
+footer .next{min-width:0}footer .sectionname{display:none}.bar{font-size:.94rem}.slide{padding-block:1.4rem}.bigart{height:26vh}.eyebrow,.label{font-size:13px}
+}
+@page{size:landscape;margin:10mm}
+@media print{
+:root{--body:13pt;--small:11pt;--pad:0;--gap:14pt}
+body{display:block}body>header,main,footer,dialog,button,nav,.tabs,.noprint,.sr{display:none!important}
+#print{display:block}.slide{break-after:page;break-inside:avoid;padding:0}.slide:last-child{break-after:auto}
+.hero .ill,.bigart{height:85mm}.icon,.summary .ill{height:35mm}.leaf .ill,.route .ill{height:57mm}
+*{print-color-adjust:exact}a{text-decoration:none}
+}
+.matrix{display:grid;grid-template-columns:1fr 1fr;gap:1.1rem 3vw}
+.scene{display:grid;grid-template-columns:39% 1fr;gap:1em;align-items:center;text-decoration:none;padding:.4rem 0;border-top:1px solid var(--line);font-size:.91rem}
+.scene h2{font-size:1.08rem}.scene:hover h2{text-decoration:underline;text-underline-offset:.2em}
+.scene .ill{height:21vh}.scene .small{color:#484848}
+@media screen and (min-width:851px) and (min-aspect-ratio:6/5){
+:root{--gap:min(2.45vh,1.8vw)}
+.bigart{height:32vh}.icon{height:17vh}
+.summary .ill{height:14vh}
+.slide:has(.chart),.slide:has(.matrix),.slide:has(.book){gap:1.65vh;padding-block:1.6vh}
+.slide:has(.chart) h1,.slide:has(.book) h1{font-size:2.05rem;max-width:none}
+.slide:has(.matrix) h1{font-size:2.1rem}
+}
+@media(max-width:850px){.matrix{grid-template-columns:1fr}.scene .ill{height:17vh}}
+@media(max-width:430px){.scene{grid-template-columns:32% 1fr;gap:.65rem}.scene .ill{height:14vh}}
+@media print{.matrix{grid-template-columns:1fr 1fr}.scene .ill{height:35mm}.side{display:none}.columns{grid-template-columns:1fr}.scene{font-size:12pt}.slide .btn,.proof .flow,.summary a{display:none}.slide:has(.matrix) .flow{display:none}}
+main:focus-visible{outline:none}
+</style></head>
+<body>
+<header><a class="brand" href="#title" aria-label="Wander AR home"><svg width="30" height="32" viewBox="0 0 32 34" aria-hidden="true"><path d="M16 1 30 8 30 25 16 33 2 25 2 8Z" fill="#fff" stroke="currentColor" stroke-width="1.6"/><path d="M2 8 16 15 30 8V25L16 33V15L2 8" fill="currentColor" stroke="currentColor" stroke-width="1.5"/></svg>Wander AR</a><span class="mast">MS-HCI midpoint discussion</span><nav><button data-do="index" aria-keyshortcuts="i">Contents</button><button data-do="full" aria-label="Toggle fullscreen" title="Fullscreen (F)"><svg viewBox="0 0 22 22" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9V3H9M13 3H19V9M19 13V19H13M9 19H3V13"/></svg></button></nav></header>
+<main id="screen" tabindex="-1"><noscript>Enable JavaScript to view the interactive presentation.</noscript></main>
+<footer id="foot"></footer><dialog aria-labelledby="paneltitle"><button class="close" data-do="close" aria-label="Close panel">×</button><div id="panel"></div></dialog>
+<div id="print"></div><div class="sr" id="announce" aria-live="polite"></div>
+<script>const ART={"010": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 85\" color=\"#202020\" preserveAspectRatio=\"xMidYMid meet\"><path d=\"M8 53 L45 32 L91 53 L54 75 Z M8 53 V14 L45 0 L91 14 V53\" stroke=\"currentColor\" stroke-width=\"1.3\" fill=\"none\" /><path d=\"M42 47 V21 L59 29 V55 Z\" stroke=\"currentColor\" fill=\"currentColor\" fill-opacity=\".2\" /><\/svg>", "011": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 85\" color=\"#202020\" preserveAspectRatio=\"xMidYMid meet\"><circle cx=\"24\" cy=\"27\" r=\"7\" stroke=\"currentColor\" fill=\"none\" /><path d=\"M24 34 v24 m-10 -14 h20 m-10 14 l-8 14 m8-14 l8 14\" stroke=\"currentColor\" stroke-width=\"2.2\" fill=\"none\" /><circle cx=\"76\" cy=\"27\" r=\"7\" stroke=\"currentColor\" fill=\"none\" /><path d=\"M76 34 v24 m-10 -14 h20 m-10 14 l-8 14 m8-14 l8 14\" stroke=\"currentColor\" stroke-width=\"2.2\" fill=\"none\" /><path d=\"M34 27 H66\" stroke=\"currentColor\" stroke-dasharray=\"3 3\" /><rect x=\"44\" y=\"43\" width=\"12\" height=\"15\" stroke=\"currentColor\" fill=\"currentColor\" fill-opacity=\".2\" /><\/svg>", "012": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 85\" color=\"#202020\" preserveAspectRatio=\"xMidYMid meet\"><path d=\"M7 68 H93 M20 68 V17 H80 V68 M20 17 L50 5 L80 17\" stroke=\"currentColor\" fill=\"none\" /><path d=\"M40 68 V35 H60 V68\" stroke=\"currentColor\" stroke-width=\"1.5\" fill=\"none\" /><path d=\"M50 79 V46 m-5 5 l5 -5 l5 5\" stroke=\"currentColor\" stroke-width=\"2\" fill=\"none\" /><\/svg>", "020": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 340 190\" color=\"#202020\" preserveAspectRatio=\"xMidYMid meet\"><path d=\"M12 110 L160 47 L328 110 L180 175Z\" fill=\"none\" stroke=\"currentColor\" opacity=\".6\" /><path d=\"M140 35 L180 18 L206 30 L166 47Z\" stroke=\"currentColor\" fill=\"#f2f2f2\" /><path d=\"M140 35 V106 L166 118 V47 Z\" fill=\"#202020\" stroke=\"currentColor\" /><path d=\"M166 47 V118 L206 101 V30 Z\" fill=\"#999999\" stroke=\"currentColor\" /><circle cx=\"74\" cy=\"84\" r=\"9\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" /><path d=\"M74 93 v26 m-12 -16 h24 m-12 16 l-10 20 m10-20 l10 20\" stroke=\"currentColor\" stroke-width=\"2.3\" fill=\"none\" /><path d=\"M74 84 L148 72\" stroke=\"currentColor\" stroke-dasharray=\"4 4\" fill=\"none\" /><circle cx=\"256\" cy=\"82\" r=\"9\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" /><path d=\"M256 91 v26 m-12 -16 h24 m-12 16 l-10 20 m10-20 l10 20\" stroke=\"currentColor\" stroke-width=\"2.3\" fill=\"none\" /><path d=\"M256 82 L194 72\" stroke=\"currentColor\" stroke-dasharray=\"4 4\" fill=\"none\" /><path d=\"M99 145 Q165 188 231 145\" stroke=\"currentColor\" stroke-dasharray=\"3 4\" fill=\"none\" opacity=\".5\" /><\/svg>", "030": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 160 140\" color=\"#202020\" preserveAspectRatio=\"xMidYMid meet\"><rect x=\"7\" y=\"7\" width=\"146\" height=\"126\" fill=\"none\" stroke=\"currentColor\" opacity=\".4\" /><rect x=\"12\" y=\"80\" width=\"24\" height=\"20\" stroke=\"currentColor\" fill=\"currentColor\" fill-opacity=\".12\" /><text x=\"24\" y=\"94\" font-size=\"10\" fill=\"currentColor\" text-anchor=\"middle\">1<\/text><rect x=\"60\" y=\"17\" width=\"24\" height=\"20\" stroke=\"currentColor\" fill=\"currentColor\" fill-opacity=\".12\" /><text x=\"72\" y=\"31\" font-size=\"10\" fill=\"currentColor\" text-anchor=\"middle\">2<\/text><rect x=\"108\" y=\"80\" width=\"24\" height=\"20\" stroke=\"currentColor\" fill=\"currentColor\" fill-opacity=\".12\" /><text x=\"120\" y=\"94\" font-size=\"10\" fill=\"currentColor\" text-anchor=\"middle\">3<\/text><path d=\"M24 109 V62 H72 V46 M72 46 V62 H120 V72\" stroke=\"currentColor\" stroke-width=\"2\" stroke-dasharray=\"4 3\" fill=\"none\" /><path d=\"M67 52 L72 46 L77 52 M115 66 L120 72 L125 66\" stroke=\"currentColor\" fill=\"none\" /><circle cx=\"51\" cy=\"67\" r=\"4\" fill=\"currentColor\" /><circle cx=\"60\" cy=\"72\" r=\"3.2\" fill=\"currentColor\" /><\/svg>", "031": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 160 140\" color=\"#202020\" preserveAspectRatio=\"xMidYMid meet\"><rect x=\"7\" y=\"7\" width=\"146\" height=\"126\" fill=\"none\" stroke=\"currentColor\" opacity=\".4\" /><path d=\"M18 115 Q83 110 78 60 T140 16 M78 60 Q108 96 145 115\" stroke=\"currentColor\" stroke-opacity=\".12\" stroke-width=\"15\" fill=\"none\" /><rect x=\"28\" y=\"25\" width=\"14\" height=\"20\" stroke=\"currentColor\" fill=\"none\" /><rect x=\"108\" y=\"30\" width=\"14\" height=\"20\" stroke=\"currentColor\" fill=\"none\" /><rect x=\"115\" y=\"90\" width=\"14\" height=\"20\" stroke=\"currentColor\" fill=\"none\" /><rect x=\"28\" y=\"73\" width=\"14\" height=\"20\" stroke=\"currentColor\" fill=\"none\" /><path d=\"M20 119 Q60 108 78 60 Q97 45 113 46\" stroke=\"currentColor\" stroke-width=\"2\" stroke-dasharray=\"4 3\" fill=\"none\" /><circle cx=\"113\" cy=\"46\" r=\"4\" fill=\"currentColor\" /><circle cx=\"121\" cy=\"54\" r=\"3.2\" fill=\"currentColor\" /><\/svg>", "040": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 85\" color=\"#202020\" preserveAspectRatio=\"xMidYMid meet\"><rect x=\"10\" y=\"8\" width=\"80\" height=\"54\" rx=\"2\" stroke=\"currentColor\" stroke-width=\"2\" fill=\"none\" /><path d=\"M50 62 V74 M30 75 H70\" stroke=\"currentColor\" stroke-width=\"2\" /><path d=\"M35 26 L50 18 L65 26 L50 34 Z M35 26 V44 L50 52 V34 M50 52 L65 44 V26\" stroke=\"currentColor\" fill=\"currentColor\" fill-opacity=\".12\" /><\/svg>", "041": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 85\" color=\"#202020\" preserveAspectRatio=\"xMidYMid meet\"><rect x=\"9\" y=\"10\" width=\"82\" height=\"62\" stroke=\"currentColor\" stroke-width=\"2\" fill=\"none\" /><path d=\"M50 10 V72 M9 41 H91\" stroke=\"currentColor\" opacity=\".5\" /><rect x=\"15\" y=\"16\" width=\"29\" height=\"19\" fill=\"currentColor\" fill-opacity=\".8\" /><rect x=\"56\" y=\"47\" width=\"29\" height=\"19\" stroke=\"currentColor\" stroke-dasharray=\"3 2\" fill=\"none\" /><\/svg>", "042": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 100 85\" color=\"#202020\" preserveAspectRatio=\"xMidYMid meet\"><rect x=\"29\" y=\"4\" width=\"42\" height=\"77\" rx=\"4\" stroke=\"currentColor\" stroke-width=\"2\" fill=\"none\" /><rect x=\"34\" y=\"14\" width=\"32\" height=\"56\" stroke=\"currentColor\" fill=\"none\" /><path d=\"M50 24 L61 49 L39 49Z\" stroke=\"currentColor\" fill=\"currentColor\" fill-opacity=\".25\" /><path d=\"M39 59 H61 M44 8 H56\" stroke=\"currentColor\" /><\/svg>", "050": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 340 175\" color=\"#202020\" preserveAspectRatio=\"xMidYMid meet\"><rect x=\"8\" y=\"8\" width=\"324\" height=\"159\" rx=\"3\" fill=\"none\" stroke=\"currentColor\" opacity=\".35\" /><path d=\"M17 110 H323\" stroke=\"currentColor\" stroke-opacity=\".08\" stroke-width=\"55\" /><circle cx=\"40\" cy=\"35\" r=\"15\" stroke=\"currentColor\" fill=\"currentColor\" fill-opacity=\".06\" /><circle cx=\"289\" cy=\"35\" r=\"15\" stroke=\"currentColor\" fill=\"currentColor\" fill-opacity=\".06\" /><circle cx=\"290\" cy=\"143\" r=\"15\" stroke=\"currentColor\" fill=\"currentColor\" fill-opacity=\".06\" /><circle cx=\"48\" cy=\"144\" r=\"15\" stroke=\"currentColor\" fill=\"currentColor\" fill-opacity=\".06\" /><path d=\"M24 108 H122 Q153 108 153 78\" stroke=\"currentColor\" stroke-width=\"2\" stroke-dasharray=\"5 4\" fill=\"none\" /><path d=\"M122 108 H310\" stroke=\"currentColor\" opacity=\".5\" stroke-dasharray=\"4 4\" fill=\"none\" /><rect x=\"132\" y=\"43\" width=\"42\" height=\"32\" rx=\"1\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" /><text x=\"153\" y=\"56\" font-size=\"8\" text-anchor=\"middle\" fill=\"currentColor\" font-weight=\"600\">AR<\/text><path d=\"M142 63 H164 M153 75 V84\" stroke=\"currentColor\" /><circle cx=\"122\" cy=\"107\" r=\"7\" fill=\"currentColor\" /><rect x=\"185\" y=\"22\" width=\"88\" height=\"65\" rx=\"4\" fill=\"none\" stroke=\"currentColor\" stroke-dasharray=\"4 3\" /><path d=\"M230 31 L245 42 L239 66 L213 66 L209 43Z\" fill=\"currentColor\" fill-opacity=\".2\" stroke=\"currentColor\" /><path d=\"M174 60 H185\" stroke=\"currentColor\" /><text x=\"229\" y=\"80\" font-size=\"8\" fill=\"currentColor\" text-anchor=\"middle\">Digital exhibit<\/text><text x=\"29\" y=\"90\" font-size=\"9\" fill=\"currentColor\">Passerby<\/text><text x=\"150\" y=\"130\" font-size=\"9\" fill=\"currentColor\">Continue walking<\/text><text x=\"96\" y=\"28\" font-size=\"9\" fill=\"currentColor\">Physical invitation<\/text><\/svg>", "a-off-b-on": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 340 185\" color=\"#202020\" preserveAspectRatio=\"xMidYMid meet\"><rect x=\"76\" y=\"7\" width=\"188\" height=\"169\" stroke=\"currentColor\" fill=\"none\" stroke-opacity=\".5\" /><path d=\"M76 57 H264 M170 7 V38\" stroke=\"currentColor\" stroke-opacity=\".3\" /><path d=\"M170 52 L186 61 V91 L170 100 L154 91 V61Z M154 61 L170 70 L186 61 M170 70 V100\" stroke=\"currentColor\" fill=\"currentColor\" fill-opacity=\".1\" stroke-dasharray=\"3 3\" /><circle cx=\"114\" cy=\"121\" r=\"8\" stroke=\"currentColor\" fill=\"none\" /><ellipse cx=\"114\" cy=\"121\" rx=\"15\" ry=\"10\" fill=\"none\" stroke=\"currentColor\" /><text x=\"114\" y=\"150\" text-anchor=\"middle\" font-size=\"10\" fill=\"currentColor\">Visitor A<\/text><circle cx=\"227\" cy=\"121\" r=\"8\" stroke=\"currentColor\" fill=\"none\" /><ellipse cx=\"227\" cy=\"121\" rx=\"15\" ry=\"10\" fill=\"none\" stroke=\"currentColor\" /><text x=\"227\" y=\"150\" text-anchor=\"middle\" font-size=\"10\" fill=\"currentColor\">Visitor B<\/text><path d=\"M114 113 L170 75 M227 113 L170 75\" stroke=\"currentColor\" stroke-dasharray=\"3 3\" opacity=\".5\" /><rect x=\"7\" y=\"36\" width=\"52\" height=\"95\" rx=\"4\" stroke=\"currentColor\" stroke-width=\"1.8\" fill=\"none\" /><rect x=\"12\" y=\"47\" width=\"42\" height=\"70\" stroke=\"currentColor\" stroke-opacity=\".5\" fill=\"none\" /><path d=\"M12 88 H54\" stroke=\"currentColor\" stroke-opacity=\".3\" /><rect x=\"281\" y=\"36\" width=\"52\" height=\"95\" rx=\"4\" stroke=\"currentColor\" stroke-width=\"1.8\" fill=\"none\" /><rect x=\"286\" y=\"47\" width=\"42\" height=\"70\" stroke=\"currentColor\" stroke-opacity=\".5\" fill=\"none\" /><path d=\"M286 88 H328\" stroke=\"currentColor\" stroke-opacity=\".3\" /><path d=\"M296 64 L308 58 L319 64 V94 L308 100 L296 94Z\" fill=\"currentColor\" fill-opacity=\".7\" stroke=\"currentColor\" /><\/svg>", "a-on-b-off": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 340 185\" color=\"#202020\" preserveAspectRatio=\"xMidYMid meet\"><rect x=\"76\" y=\"7\" width=\"188\" height=\"169\" stroke=\"currentColor\" fill=\"none\" stroke-opacity=\".5\" /><path d=\"M76 57 H264 M170 7 V38\" stroke=\"currentColor\" stroke-opacity=\".3\" /><path d=\"M170 52 L186 61 V91 L170 100 L154 91 V61Z M154 61 L170 70 L186 61 M170 70 V100\" stroke=\"currentColor\" fill=\"currentColor\" fill-opacity=\".1\" stroke-dasharray=\"3 3\" /><circle cx=\"114\" cy=\"121\" r=\"8\" stroke=\"currentColor\" fill=\"none\" /><ellipse cx=\"114\" cy=\"121\" rx=\"15\" ry=\"10\" fill=\"none\" stroke=\"currentColor\" /><text x=\"114\" y=\"150\" text-anchor=\"middle\" font-size=\"10\" fill=\"currentColor\">Visitor A<\/text><circle cx=\"227\" cy=\"121\" r=\"8\" stroke=\"currentColor\" fill=\"none\" /><ellipse cx=\"227\" cy=\"121\" rx=\"15\" ry=\"10\" fill=\"none\" stroke=\"currentColor\" /><text x=\"227\" y=\"150\" text-anchor=\"middle\" font-size=\"10\" fill=\"currentColor\">Visitor B<\/text><path d=\"M114 113 L170 75 M227 113 L170 75\" stroke=\"currentColor\" stroke-dasharray=\"3 3\" opacity=\".5\" /><rect x=\"7\" y=\"36\" width=\"52\" height=\"95\" rx=\"4\" stroke=\"currentColor\" stroke-width=\"1.8\" fill=\"none\" /><rect x=\"12\" y=\"47\" width=\"42\" height=\"70\" stroke=\"currentColor\" stroke-opacity=\".5\" fill=\"none\" /><path d=\"M12 88 H54\" stroke=\"currentColor\" stroke-opacity=\".3\" /><path d=\"M22 64 L34 58 L45 64 V94 L34 100 L22 94Z\" fill=\"currentColor\" fill-opacity=\".7\" stroke=\"currentColor\" /><rect x=\"281\" y=\"36\" width=\"52\" height=\"95\" rx=\"4\" stroke=\"currentColor\" stroke-width=\"1.8\" fill=\"none\" /><rect x=\"286\" y=\"47\" width=\"42\" height=\"70\" stroke=\"currentColor\" stroke-opacity=\".5\" fill=\"none\" /><path d=\"M286 88 H328\" stroke=\"currentColor\" stroke-opacity=\".3\" /><\/svg>", "both-off": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 340 185\" color=\"#202020\" preserveAspectRatio=\"xMidYMid meet\"><rect x=\"76\" y=\"7\" width=\"188\" height=\"169\" stroke=\"currentColor\" fill=\"none\" stroke-opacity=\".5\" /><path d=\"M76 57 H264 M170 7 V38\" stroke=\"currentColor\" stroke-opacity=\".3\" /><path d=\"M170 52 L186 61 V91 L170 100 L154 91 V61Z M154 61 L170 70 L186 61 M170 70 V100\" stroke=\"currentColor\" fill=\"currentColor\" fill-opacity=\".1\" stroke-dasharray=\"3 3\" /><circle cx=\"114\" cy=\"121\" r=\"8\" stroke=\"currentColor\" fill=\"none\" /><ellipse cx=\"114\" cy=\"121\" rx=\"15\" ry=\"10\" fill=\"none\" stroke=\"currentColor\" /><text x=\"114\" y=\"150\" text-anchor=\"middle\" font-size=\"10\" fill=\"currentColor\">Visitor A<\/text><circle cx=\"227\" cy=\"121\" r=\"8\" stroke=\"currentColor\" fill=\"none\" /><ellipse cx=\"227\" cy=\"121\" rx=\"15\" ry=\"10\" fill=\"none\" stroke=\"currentColor\" /><text x=\"227\" y=\"150\" text-anchor=\"middle\" font-size=\"10\" fill=\"currentColor\">Visitor B<\/text><path d=\"M114 113 L170 75 M227 113 L170 75\" stroke=\"currentColor\" stroke-dasharray=\"3 3\" opacity=\".5\" /><rect x=\"7\" y=\"36\" width=\"52\" height=\"95\" rx=\"4\" stroke=\"currentColor\" stroke-width=\"1.8\" fill=\"none\" /><rect x=\"12\" y=\"47\" width=\"42\" height=\"70\" stroke=\"currentColor\" stroke-opacity=\".5\" fill=\"none\" /><path d=\"M12 88 H54\" stroke=\"currentColor\" stroke-opacity=\".3\" /><rect x=\"281\" y=\"36\" width=\"52\" height=\"95\" rx=\"4\" stroke=\"currentColor\" stroke-width=\"1.8\" fill=\"none\" /><rect x=\"286\" y=\"47\" width=\"42\" height=\"70\" stroke=\"currentColor\" stroke-opacity=\".5\" fill=\"none\" /><path d=\"M286 88 H328\" stroke=\"currentColor\" stroke-opacity=\".3\" /><\/svg>", "both-on": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 340 185\" color=\"#202020\" preserveAspectRatio=\"xMidYMid meet\"><rect x=\"76\" y=\"7\" width=\"188\" height=\"169\" stroke=\"currentColor\" fill=\"none\" stroke-opacity=\".5\" /><path d=\"M76 57 H264 M170 7 V38\" stroke=\"currentColor\" stroke-opacity=\".3\" /><path d=\"M170 52 L186 61 V91 L170 100 L154 91 V61Z M154 61 L170 70 L186 61 M170 70 V100\" stroke=\"currentColor\" fill=\"currentColor\" fill-opacity=\".1\" stroke-dasharray=\"3 3\" /><circle cx=\"114\" cy=\"121\" r=\"8\" stroke=\"currentColor\" fill=\"none\" /><ellipse cx=\"114\" cy=\"121\" rx=\"15\" ry=\"10\" fill=\"none\" stroke=\"currentColor\" /><text x=\"114\" y=\"150\" text-anchor=\"middle\" font-size=\"10\" fill=\"currentColor\">Visitor A<\/text><circle cx=\"227\" cy=\"121\" r=\"8\" stroke=\"currentColor\" fill=\"none\" /><ellipse cx=\"227\" cy=\"121\" rx=\"15\" ry=\"10\" fill=\"none\" stroke=\"currentColor\" /><text x=\"227\" y=\"150\" text-anchor=\"middle\" font-size=\"10\" fill=\"currentColor\">Visitor B<\/text><path d=\"M114 113 L170 75 M227 113 L170 75\" stroke=\"currentColor\" stroke-dasharray=\"3 3\" opacity=\".5\" /><rect x=\"7\" y=\"36\" width=\"52\" height=\"95\" rx=\"4\" stroke=\"currentColor\" stroke-width=\"1.8\" fill=\"none\" /><rect x=\"12\" y=\"47\" width=\"42\" height=\"70\" stroke=\"currentColor\" stroke-opacity=\".5\" fill=\"none\" /><path d=\"M12 88 H54\" stroke=\"currentColor\" stroke-opacity=\".3\" /><path d=\"M22 64 L34 58 L45 64 V94 L34 100 L22 94Z\" fill=\"currentColor\" fill-opacity=\".7\" stroke=\"currentColor\" /><rect x=\"281\" y=\"36\" width=\"52\" height=\"95\" rx=\"4\" stroke=\"currentColor\" stroke-width=\"1.8\" fill=\"none\" /><rect x=\"286\" y=\"47\" width=\"42\" height=\"70\" stroke=\"currentColor\" stroke-opacity=\".5\" fill=\"none\" /><path d=\"M286 88 H328\" stroke=\"currentColor\" stroke-opacity=\".3\" /><path d=\"M296 64 L308 58 L319 64 V94 L308 100 L296 94Z\" fill=\"currentColor\" fill-opacity=\".7\" stroke=\"currentColor\" /><\/svg>", "cover": "<svg viewBox=\"705 137 670 506\"><g transform=\"translate(1026 340) scale(1.23)\"><path d=\"M0 0L268.46 117.8L39.836 218.12L-228.624 100.32000000000001Z\" stroke=\"#595959\" stroke-width=\"2\" fill=\"#FFFFFF\" stroke-dasharray=\"none\" /><path d=\"M-24.248 101.08L55.424 136.04L55.424 -15.960000000000008L-24.248 -50.92Z\" stroke=\"#171717\" stroke-width=\"2\" fill=\"#171717\" stroke-dasharray=\"none\" /><path d=\"M109.116 112.48L55.424 136.04L55.424 -15.960000000000008L109.116 -39.519999999999996Z\" stroke=\"#171717\" stroke-width=\"2\" fill=\"#999999\" stroke-dasharray=\"none\" /><path d=\"M29.444 -74.48L109.116 -39.519999999999996L55.424 -15.960000000000008L-24.248 -50.92Z\" stroke=\"#171717\" stroke-width=\"2\" fill=\"#FFFFFF\" stroke-dasharray=\"none\" /><g transform=\"translate(-115.178 99.94) scale(0.84)\"><circle cx=\"0\" cy=\"-132\" r=\"15\" fill=\"#FFFFFF\" stroke=\"#171717\" stroke-width=\"4\" /><path d=\"M0 -117V-57M-28 -65L0 -98L28 -65M-24 0L0 -57L24 0\" stroke=\"#171717\" stroke-width=\"5\" fill=\"none\" stroke-dasharray=\"none\" /><\/g><g transform=\"translate(148.086 140.22) scale(0.84)\"><circle cx=\"0\" cy=\"-132\" r=\"15\" fill=\"#FFFFFF\" stroke=\"#171717\" stroke-width=\"4\" /><path d=\"M0 -117V-57M-28 -65L0 -98L28 -65M-24 0L0 -57L24 0\" stroke=\"#171717\" stroke-width=\"5\" fill=\"none\" stroke-dasharray=\"none\" /><\/g><\/g><\/svg>", "show": "<svg viewBox=\"54 155 651 500\"><g transform=\"translate(337 383) scale(1.15)\"><path d=\"M0 0L294.44 129.2L67.548 228.76L-226.892 99.56Z\" stroke=\"#595959\" stroke-width=\"2\" fill=\"#FFFFFF\" stroke-dasharray=\"none\" /><path d=\"M0 0L294.44 129.2L294.44 -32.80000000000001L0 -162Z\" stroke=\"#595959\" stroke-width=\"2\" fill=\"#FFFFFF\" stroke-dasharray=\"none\" /><path d=\"M0 0L-226.892 99.56L-226.892 -62.44L0 -162Z\" stroke=\"#595959\" stroke-width=\"2\" fill=\"#F2F2F2\" stroke-dasharray=\"none\" /><path d=\"M-49.362 21.66L-104.786 45.980000000000004L-104.786 -93.02L-49.362 -117.34Z\" stroke=\"#595959\" stroke-width=\"2\" fill=\"#FFFFFF\" stroke-dasharray=\"none\" /><path d=\"M-155.014 68.02L139.426 197.22L67.548 228.76L-226.892 99.56Z\" stroke=\"#595959\" stroke-width=\"2\" fill=\"#F2F2F2\" stroke-dasharray=\"none\" /><path d=\"M18.186 96.9L94.394 130.34L94.394 -8.659999999999997L18.186 -42.099999999999994Z\" stroke=\"#171717\" stroke-width=\"2\" fill=\"#171717\" stroke-dasharray=\"none\" /><path d=\"M142.89 109.06L94.394 130.34L94.394 -8.659999999999997L142.89 -29.939999999999998Z\" stroke=\"#171717\" stroke-width=\"2\" fill=\"#999999\" stroke-dasharray=\"none\" /><path d=\"M66.682 -63.379999999999995L142.89 -29.939999999999998L94.394 -8.659999999999997L18.186 -42.099999999999994Z\" stroke=\"#171717\" stroke-width=\"2\" fill=\"#FFFFFF\" stroke-dasharray=\"none\" /><path d=\"M-69.28 -62L41.568 -13.36\" stroke=\"#171717\" stroke-width=\"2\" fill=\"none\" stroke-dasharray=\"6 5\" /><g transform=\"translate(-57.156 43.32) scale(0.7266666666666667)\"><circle cx=\"0\" cy=\"-132\" r=\"15\" fill=\"#FFFFFF\" stroke=\"#171717\" stroke-width=\"4\" /><path d=\"M0 -117V-57M-28 -65L0 -98L28 -65M-24 0L0 -57L24 0\" stroke=\"#171717\" stroke-width=\"5\" fill=\"none\" stroke-dasharray=\"none\" /><\/g><path d=\"M9.526 149.34L44.166 164.54L44.166 92.53999999999999L9.526 77.34Z\" stroke=\"#171717\" stroke-width=\"2\" fill=\"#FFFFFF\" stroke-dasharray=\"none\" /><path d=\"M49.362 162.26L44.166 164.54L44.166 92.53999999999999L49.362 90.25999999999999Z\" stroke=\"#171717\" stroke-width=\"2\" fill=\"#595959\" stroke-dasharray=\"none\" /><path d=\"M14.722 75.06L49.362 90.25999999999999L44.166 92.53999999999999L9.526 77.34Z\" stroke=\"#171717\" stroke-width=\"2\" fill=\"#FFFFFF\" stroke-dasharray=\"none\" /><g transform=\"translate(105.652 199.88) scale(0.74)\"><circle cx=\"0\" cy=\"-132\" r=\"15\" fill=\"#FFFFFF\" stroke=\"#171717\" stroke-width=\"4\" /><path d=\"M0 -117V-57M-28 -65L0 -98L28 -65M-24 0L0 -57L24 0\" stroke=\"#171717\" stroke-width=\"5\" fill=\"none\" stroke-dasharray=\"none\" /><\/g><path d=\"M-130.766 109.06L-24.248 155.8\" stroke=\"#595959\" stroke-width=\"2\" fill=\"none\" stroke-dasharray=\"8 6\" /><\/g><\/svg>", "import": "<svg viewBox=\"60 220 412 343\"><g transform=\"translate(235 395) scale(0.85)\"><path d=\"M0 0L238.15 104.5L75.342 175.94L-162.808 71.44Z\" stroke=\"#595959\" stroke-width=\"2\" fill=\"#FFFFFF\" stroke-dasharray=\"none\" /><path d=\"M0 0L238.15 104.5L238.15 -61.5L0 -166Z\" stroke=\"#595959\" stroke-width=\"2\" fill=\"#FFFFFF\" stroke-dasharray=\"none\" /><path d=\"M0 0L-162.808 71.44L-162.808 -94.56L0 -166Z\" stroke=\"#595959\" stroke-width=\"2\" fill=\"#F2F2F2\" stroke-dasharray=\"none\" /><path d=\"M-44.166 19.38L-96.126 42.18L-96.126 -93.82L-44.166 -116.62Z\" stroke=\"#595959\" stroke-width=\"2\" fill=\"#FFFFFF\" stroke-dasharray=\"none\" /><path d=\"M163.674 7.820000000000007L213.036 29.480000000000004L213.036 -31.519999999999996L163.674 -53.17999999999999Z\" stroke=\"#595959\" stroke-width=\"2\" fill=\"#FFFFFF\" stroke-dasharray=\"none\" /><path d=\"M-6.062 78.66L108.25 128.82L108.25 46.81999999999999L-6.062 -3.3400000000000034Z\" stroke=\"#171717\" stroke-width=\"2\" fill=\"#171717\" stroke-dasharray=\"none\" /><path d=\"M153.282 109.06L108.25 128.82L108.25 46.81999999999999L153.282 27.060000000000002Z\" stroke=\"#171717\" stroke-width=\"2\" fill=\"#999999\" stroke-dasharray=\"none\" /><path d=\"M38.97 -23.1L153.282 27.060000000000002L108.25 46.81999999999999L-6.062 -3.3400000000000034Z\" stroke=\"#171717\" stroke-width=\"2\" fill=\"#FFFFFF\" stroke-dasharray=\"none\" /><g transform=\"translate(-45.897999999999996 96.14) scale(0.72)\"><circle cx=\"0\" cy=\"-132\" r=\"15\" fill=\"#FFFFFF\" stroke=\"#171717\" stroke-width=\"4\" /><path d=\"M0 -117V-57M-28 -65L0 -98L28 -65M-24 0L0 -57L24 0\" stroke=\"#171717\" stroke-width=\"5\" fill=\"none\" stroke-dasharray=\"none\" /><\/g><\/g><\/svg>", "adjust": "<svg viewBox=\"505 220 412 343\"><g transform=\"translate(680 395) scale(0.85)\"><path d=\"M0 0L238.15 104.5L75.342 175.94L-162.808 71.44Z\" stroke=\"#595959\" stroke-width=\"2\" fill=\"#FFFFFF\" stroke-dasharray=\"none\" /><path d=\"M0 0L238.15 104.5L238.15 -61.5L0 -166Z\" stroke=\"#595959\" stroke-width=\"2\" fill=\"#FFFFFF\" stroke-dasharray=\"none\" /><path d=\"M0 0L-162.808 71.44L-162.808 -94.56L0 -166Z\" stroke=\"#595959\" stroke-width=\"2\" fill=\"#F2F2F2\" stroke-dasharray=\"none\" /><path d=\"M-44.166 19.38L-96.126 42.18L-96.126 -93.82L-44.166 -116.62Z\" stroke=\"#595959\" stroke-width=\"2\" fill=\"#FFFFFF\" stroke-dasharray=\"none\" /><path d=\"M163.674 7.820000000000007L213.036 29.480000000000004L213.036 -31.519999999999996L163.674 -53.17999999999999Z\" stroke=\"#595959\" stroke-width=\"2\" fill=\"#FFFFFF\" stroke-dasharray=\"none\" /><path d=\"M6.928 84.36L77.94 115.52L77.94 -16.480000000000004L6.928 -47.64Z\" stroke=\"#171717\" stroke-width=\"2\" fill=\"#171717\" stroke-dasharray=\"none\" /><path d=\"M122.972 95.76L77.94 115.52L77.94 -16.480000000000004L122.972 -36.239999999999995Z\" stroke=\"#171717\" stroke-width=\"2\" fill=\"#999999\" stroke-dasharray=\"none\" /><path d=\"M51.96 -67.4L122.972 -36.239999999999995L77.94 -16.480000000000004L6.928 -47.64Z\" stroke=\"#171717\" stroke-width=\"2\" fill=\"#FFFFFF\" stroke-dasharray=\"none\" /><g transform=\"translate(-45.897999999999996 96.14) scale(0.72)\"><circle cx=\"0\" cy=\"-132\" r=\"15\" fill=\"#FFFFFF\" stroke=\"#171717\" stroke-width=\"4\" /><path d=\"M0 -117V-57M-28 -65L0 -98L28 -65M-24 0L0 -57L24 0\" stroke=\"#171717\" stroke-width=\"5\" fill=\"none\" stroke-dasharray=\"none\" /><\/g><\/g><rect x=\"688\" y=\"338\" width=\"10\" height=\"10\" fill=\"#FFFFFF\" stroke=\"#171717\" stroke-width=\"2\" /><rect x=\"784\" y=\"338\" width=\"10\" height=\"10\" fill=\"#FFFFFF\" stroke=\"#171717\" stroke-width=\"2\" /><rect x=\"688\" y=\"461\" width=\"10\" height=\"10\" fill=\"#FFFFFF\" stroke=\"#171717\" stroke-width=\"2\" /><rect x=\"784\" y=\"461\" width=\"10\" height=\"10\" fill=\"#FFFFFF\" stroke=\"#171717\" stroke-width=\"2\" /><\/svg>", "preview": "<svg viewBox=\"960 220 412 343\"><rect x=\"994\" y=\"280\" width=\"340\" height=\"233\" fill=\"#FFFFFF\" stroke=\"#595959\" stroke-width=\"3\" /><path d=\"M994 451L1334 451\" stroke=\"#595959\" stroke-width=\"2\" fill=\"none\" stroke-dasharray=\"none\" /><rect x=\"1131\" y=\"315\" width=\"72\" height=\"163\" fill=\"#999999\" stroke=\"#171717\" stroke-width=\"2\" /><rect x=\"1043\" y=\"300\" width=\"234\" height=\"193\" fill=\"none\" stroke=\"#595959\" stroke-width=\"2\" /><\/svg>"};
+
+'use strict';
+const $=s=>document.querySelector(s), pad=n=>String(n).padStart(2,'0');
+const pages=['title','place','methods','findings','literature','field','interviews','survey','needs','connections','discussion','book'];
+const names=['Wander AR','The problem','Research questions','Findings by method','Literature','Field visits','Interviews','Survey','Stakeholder needs','Four research themes','Director discussion','Design flipbook'];
+const times=[15,25,20,20,20,30,30,25,25,30];
+const themes=['Creator authoring','Visitor exploration','Organizer governance','Social co-presence'];
+const leaves=['Implications',...themes,'Evaluation'];
+const state={story:0,eye:0,mode:0,angle:0,route:0,person:0,survey:0,need:0,leaf:0,author:0,host:0,choice:0,a:1,b:0,test:0};
+let page=0,returnTo='';
+const link=(target,text,cls='')=>'<a class="'+cls+'" href="#'+target+'">'+text+'</a>';
+const btn=(k,v,label,on)=>'<button data-set="'+k+'" data-val="'+v+'"'+(on===undefined?'':' aria-pressed="'+on+'"')+'>'+label+'</button>';
+const tabs=(k,items,cls='tabs')=>'<div class="'+cls+'">'+items.map((t,i)=>btn(k,i,t,state[k]===i)).join('')+'</div>';
+const art=(key,alt,cls='',svg=ART[key])=>'<div class="ill '+cls+'" role="img" aria-label="'+alt+'">'+svg.replace('<svg ','<svg aria-hidden="true" ')+'</div>';
+const head=(tag,title)=>'<div class="eyebrow">'+tag+'</div><h1>'+title+'</h1>';
+const note=t=>'<p class="small">'+t+'</p>';
+const row=(label,main,detail='',to='')=>{
+ let inner='<b>'+label+'</b><div>'+main+(detail?note(detail):'')+'</div>'+(to?'<span class="arrow" aria-hidden="true">→</span>':'');
+ return to?link(to,inner,'line rowlink'):'<div class="line">'+inner+'</div>';
+};
+const methods=[
+ ['Literature review','What can a physical setting add to digital work?','Two reviews of place, public art and participatory authoring','A place shapes how people interpret the work.','Landmarks help people orient themselves. Local collaborators know how a site is actually used.','literature'],
+ ['Field observations','How do people decide where to go and when to join in?','Exhibit visits, tour observation and informal conversations at two sites','An exhibition can guide people and still leave room to wander.','Visitors followed a story, watched each other or pursued a question of their own.','field'],
+ ['Interviews','What happens between finishing a piece and showing it to people?','Five interviews conducted, four available for analysis','Even a finished piece can be hard to exhibit.','Artists can lose details in transfer. Hosts troubleshoot. Visitors may walk past without knowing.','interviews'],
+ ['Survey','What would help people take part, and what might put them off?','24 responses overall, with a different response count for each question','Having a device only answers part of the access question.','People named cues that could help them notice the work and concerns about safety and social comfort.','survey']
+];
+const cases=[
+ ['All four cases','','',''],
+ ['Developer','What survives the export?','A still rendering could communicate some work well. Moving reflections were harder to convey, and a model could arrive at the wrong scale or orientation.','The developer raised export problems. The interviewer introduced the idea of a preview.'],
+ ['Digital artist','How will anyone find the work?','The artist described getting lost in a crowded feed and imagined someone walking past an invisible exhibition. Reaching a viewer and getting useful critique were different goals.','The artist valued feedback from collaborators as well as casual reactions. Rotation came up in response to a concept prompt.'],
+ ['Organizer','Who does the work of hosting?','','One managed display venue. Staffing and approval practices may differ elsewhere.'],
+ ['Producer','How does a stranger know what to do?','The producer recalled a display that mirrored a person’s movements as a skeleton. Someone watching could see both the first action and its effect. Controls in a headset could be harder to infer.','The producer also valued playing with family remotely. Being in the same room was only one way to feel connected.']
+];
+const casesShort=['A still could suffice, but movement changed reflections. Export could also change size or orientation.','A piece can disappear in a crowded feed or go unnoticed at its physical location.','A familiar file could take little effort. An unusual submission could mean a rebuild for staff.','Watching someone move in front of a responsive display could reveal how to join in.'];
+const roles=[
+ ['Creators','Will people experience the work as I intended?','Judge scale and behavior in the room. Reach an audience and choose what kind of feedback matters.','A developer described losing scale on export. An artist cared about reaching people and hearing from collaborators.','interviews','All 11 respondents to the authoring question chose a way to preview the fit. CoCreatAR also shows what a local partner can tell a remote creator.','survey/2','Survey and local knowledge','What can an artist judge remotely, and what still needs a local check?'],
+ ['Organizers','Can we responsibly keep this exhibition running?','Manage setup, decide who can use each space and retain authority over what stays public.','One organizer simplified nine screens for newcomers. Staff still handled unusual formats, bookings and the risk of implied endorsement.','interviews/3','Approval preferences varied. Of 15 respondents, six wanted review in some cases and four preferred approved accounts only.','survey/3','Survey on authority','How much extra support can a host provide as contributors gain more freedom?'],
+ ['Visitors','How do I know what’s here and whether I want to join?','Recognize an invitation, decide whether to take part and stay aware of companions and surroundings.','At Fernbank, people could watch each other try an exhibit. At Oakland, a couple followed their own question.','field','Seeing someone interact was an expected cue for 13/17. In a separate item, 8/15 flagged social discomfort or disconnection. Both allowed multiple selections.','survey/0','Survey on participation','An action that draws one person in may make another feel conspicuous.']
+];
+const lit=[
+ ['Meaning','Paths and landmarks help people find their bearings. What people do in a place also gives it meaning.','Cresswell · Lynch'],
+ ['Local knowledge','A remote artist can see a model. A collaborator on site can explain what happens there and what the model leaves out.','CoCreatAR · DART · Ashtari et al.'],
+ ['Participation','People have to recognize an invitation to public art. Cost, movement and sensory demands can still limit who joins.','Young & Marshall · Creed et al.']
+];
+const fieldText=[
+ ['A story gives the visit an order. The elephant exhibition linked objects and narration.','A couple described setting their own goal. They wanted to find the oldest grave.'],
+ ['Some children tried a responsive exhibit before reading. Others nearby could see what happened.','Gravestones gave the couple clues to follow as they moved through the cemetery.'],
+ ['Adults could help children explore. People could look at the same response and talk about it.','The couple described checking a digital map as they searched. A guided tour offered another way to visit.']
+];
+function fieldArt(i){
+ let svg=ART['03'+i],step=state.route;
+ const paths=i?['M20 119','M20 119 Q60 108 78 60','M20 119 Q60 108 78 60 Q97 45 113 46']:['M24 109','M24 109 V62 H72 V46','M24 109 V62 H72 V46 V62 H120 V72'];
+ const [x,y]=(i?[[20,119],[78,60],[113,46]]:[[24,109],[72,46],[120,72]])[step];
+ svg=svg.replace(/<circle\b[^>]*\/>/g,'').replace('</svg>','<path d="'+paths[step]+'" fill="none" stroke="#171717" stroke-width="2.4"/><circle cx="'+x+'" cy="'+y+'" r="4.7" fill="#171717" stroke="white"/><circle cx="'+(x+8)+'" cy="'+(y+6)+'" r="3.5" fill="#555" stroke="white"/></svg>');
+ return art('',i?'Illustrative winding path between landmarks':'Illustrative path through three numbered exhibits','',svg);
+}
+const charts={
+  "S04": [
+    "Devices available",
+    "Multiple selections",
+    23,
+    false,
+    [
+      [
+        "Phone or tablet",
+        23
+      ],
+      [
+        "VR headset",
+        7
+      ],
+      [
+        "MR headset or AR glasses",
+        5
+      ]
+    ]
+  ],
+  "S17": [
+    "Preferred way to view",
+    "One choice",
+    16,
+    false,
+    [
+      [
+        "Phone or tablet",
+        7
+      ],
+      [
+        "Shared screen or projection",
+        4
+      ],
+      [
+        "MR headset or AR glasses",
+        3
+      ],
+      [
+        "Unclear code “1”",
+        1
+      ],
+      [
+        "No strong preference",
+        1
+      ]
+    ]
+  ],
+  "S10": [
+    "How might you notice the work?",
+    "Multiple selections",
+    17,
+    false,
+    [
+      [
+        "Physical sign or marker",
+        14
+      ],
+      [
+        "Seeing someone interact",
+        13
+      ],
+      [
+        "Nearby map or list",
+        7
+      ],
+      [
+        "Venue prompt",
+        7
+      ],
+      [
+        "Other",
+        1
+      ]
+    ]
+  ],
+  "S13": [
+    "What might make it hard to join?",
+    "Multiple selections",
+    15,
+    true,
+    [
+      [
+        "Moving safely or staying aware",
+        11
+      ],
+      [
+        "Device access or cost",
+        10
+      ],
+      [
+        "Physical discomfort",
+        10
+      ],
+      [
+        "Setup or controls",
+        9
+      ],
+      [
+        "Social discomfort or disconnection",
+        8
+      ]
+    ]
+  ],
+  "S06": [
+    "Would the setting change the meaning?",
+    "One rating",
+    15,
+    false,
+    [
+      [
+        "Somewhat less meaningful",
+        1
+      ],
+      [
+        "No difference",
+        1
+      ],
+      [
+        "Somewhat more meaningful",
+        7
+      ],
+      [
+        "Much more meaningful",
+        6
+      ]
+    ]
+  ],
+  "S16": [
+    "What would you want to control?",
+    "Multiple selections",
+    11,
+    true,
+    [
+      [
+        "Preview the fit on site",
+        11
+      ],
+      [
+        "Attach to a surface or area",
+        9
+      ],
+      [
+        "Position, size or orientation",
+        9
+      ],
+      [
+        "Duration",
+        7
+      ],
+      [
+        "Shared viewing or interaction",
+        7
+      ]
+    ]
+  ],
+  "S14": [
+    "Who should be able to place work?",
+    "One choice",
+    15,
+    false,
+    [
+      [
+        "Review in some cases",
+        6
+      ],
+      [
+        "Approved accounts only",
+        4
+      ],
+      [
+        "Depends on location",
+        4
+      ],
+      [
+        "Anyone within venue rules",
+        1
+      ]
+    ]
+  ],
+  "S09": [
+    "How long should it stay?",
+    "One choice",
+    15,
+    true,
+    [
+      [
+        "Depends on purpose",
+        7
+      ],
+      [
+        "Until the event ends",
+        2
+      ],
+      [
+        "Creator sets an expiry",
+        2
+      ],
+      [
+        "Unsure",
+        2
+      ],
+      [
+        "One visit or session",
+        1
+      ]
+    ]
+  ]
+};
+const surveys=[
+ ['Discovery & barriers','People expected visible cues and worried about moving safely.','S10','S13','Seeing someone interact was a common expected cue. Moving safely was a common concern. We do not know who selected both.'],
+ ['Devices & preferences','Phone access was common. Viewing preferences varied.','S04','S17','A shared screen also appealed to some respondents. One viewing response had an unexplained code.'],
+ ['Meaning & authoring','Most expected the setting to add meaning.','S06','S16','Thirteen of fifteen expected more meaning. One expected less. All eleven who answered the authoring item selected preview.'],
+ ['Rules & duration','People disagreed about who should decide what stays.','S14','S09','Seven of fifteen wanted duration to depend on the work or its purpose. No single approval rule drew a majority.']
+];
+function chart(id){
+ const [title,type,n,partial,bars]=charts[id];
+ return '<section class="chart"><h2>'+title+'</h2>'+note(id+' · '+type+' · n = '+n+(partial?' · Top five shown':''))+bars.map(([label,c])=>'<div class="bar"><span>'+label+'</span><i aria-hidden="true"><span style="width:'+100*c/n+'%"></span></i><b>'+c+'/'+n+'</b></div>').join('')+'</section>';
+}
+function research(i){
+ switch(i){
+ case 0:return '<div class="split hero"><div><div class="eyebrow">Georgia Tech &nbsp; / &nbsp; MS-HCI</div><h1>Wander AR</h1><p class="subtitle">digitally designing real world locations<br>to share with other people</p><div class="by">Jennifer Chandran and Chase Franklin</div>'+note('Advisor &nbsp; Dr. Bruce Walker')+'</div>'+art('cover','Two people viewing a geometric artwork from different positions')+'</div>';
+ case 1:return head('The problem','Digital work can become something we experience together, in place.')+'<div class="split">'+sight()+'<div class="stack"><div class="label">Our starting goals</div><div>'+['Environmental presence and awareness','Social experience','Accessibility','Discovery and wonder'].map(t=>'<div class="goal">'+t+'</div>').join('')+'</div></div></div><p class="statement rule">When does being there matter to the artist, the host and the visitor?</p>';
+ case 2:return head('Research methods','What did we need to learn?')+'<div>'+methods.map(m=>row(m[0],m[1],m[2])).join('')+'</div>'+note('The reviews helped us interpret what we saw on site. Interviews revealed work that visitors rarely see.');
+ case 3:return head('Findings across four methods','What does it take to participate?')+'<div>'+methods.map(m=>row(m[0],m[3],m[4],m[5])).join('')+'</div>'+note('These are our interpretations. Select a method to examine its evidence.');
+ case 4:return head('01 / Literature review','Place shapes what the work means and who can take part.')+'<div class="thirds">'+lit.map(([t,p,c],j)=>'<section class="stack">'+art('01'+j,t,'icon')+'<h2>'+t+'</h2><p>'+p+'</p>'+note(c)+'</section>').join('')+'</div><p class="rule">On site, how do people know where to go and what they are welcome to do?</p>';
+ case 5:return head('02 / Contextual observations','Exhibitions can guide exploration without prescribing it.')+tabs('route',['1   Start','2   Explore','3   Find context'])+'<div class="pair">'+['Fernbank','Oakland Cemetery'].map((s,j)=>'<section class="stack"><h2>'+s+'</h2><div class="route">'+fieldArt(j)+'<div class="stack"><b>'+['An exhibition sequence','A visitor’s own question'][j]+'</b><p>'+fieldText[state.route][j]+'</p></div></div></section>').join('')+'</div>'+note('These diagrams illustrate two ways to explore. We did not track paths. The Oakland example comes from an informal visitor conversation.');
+ case 6:{
+ const j=state.person,c=cases[j];
+ let detail=j===0?'<div class="list">'+casesShort.map((p,k)=>'<p><b>'+cases[k+1][0]+'</b> &nbsp; '+p+'</p>').join('')+'</div>':j===3?'<div class="list"><p><b>Capacity.</b> The calendar filled even though some people never knew they could exhibit. Others needed time and a reason to contribute.</p><p><b>Setup.</b> The host simplified nine screens for newcomers and walked contributors through the venue. Experienced artists could use more of it.</p><p><b>Staff time.</b> Repeat submissions could be easy. Unusual formats and missing credentials could leave staff rebuilding work.</p><p><b>Trust.</b> Display could imply endorsement. One exhibit accepted contributions by QR code and reviewed them before display.</p></div>':'<div class="stack"><h2>'+c[1]+'</h2><p class="big">'+c[2]+'</p><p class="rule">'+c[3]+'</p></div>';
+ return head('03 / Interviews',j===3?c[1]:'Finishing the work is only part of exhibiting it.')+'<div class="columns">'+tabs('person',cases.map(x=>x[0]),'side')+detail+'</div>'+note(j?'Individual account, paraphrased'+(j===3?'. '+c[3]:''):'Five interviews took place. These four accounts come from the available transcripts. Select a role for context.');
+ }
+ case 7:{let [_,title,a,b,msg]=surveys[state.survey];return head('04 / Survey     ·     24 responses overall',title)+tabs('survey',surveys.map(s=>s[0]))+'<div class="pair data">'+chart(a)+chart(b)+'</div><div class="rule stack tight"><p>'+msg+'</p>'+note('Bars show the share answering each question. Response counts vary by question.')+'</div>'}
+ case 9:return connections();
+ case 8:return head('Stakeholder synthesis     /     Our interpretation','An accessible exhibition must work for all three stakeholders.')+'<div class="thirds summary">'+roles.map((r,j)=>'<section class="stack">'+art('04'+j,r[0],'icon')+'<h2>'+r[0]+(j===1?' / space-holders':'')+'</h2><p>'+r[2]+'</p>'+link('connections/'+[1,3,2][j],'Trace the evidence →')+(j===2?' '+link('connections/4','Social co-presence →'):'')+'</section>').join('')+'</div><p class="rule statement">More artistic freedom can mean more staff time. A visible invitation can interrupt a quiet visit.</p>';
+ case 10:return head('Director discussion','Where would you focus the next phase?')+'<div>'+row('Contribution','Which need gives us the strongest HCI question?','Compare creator authoring, visitor exploration, organizer governance and social co-presence.','connections/0')+row('Evidence gaps','Whose experience do we still understand least?','Compare what we saw, what people reported and what remains an inference.','findings')+row('Scope','Which decisions can we explore on paper? Which require a working exhibition on site?','Open the optional interaction flipbook and follow one piece through a hypothetical show.','book/0')+row('Evaluation','What would convince us that the physical setting was worth the effort?','Compare possible studies and the decisions their results could change.','book/5')+'</div>';
+ }
+}
+
+
+const studies=[
+ ['Creative intent','Can an artist anticipate the view from the doorway?','Ask artists to bring a piece, mark what matters and predict the view. Compare a still, a remote preview and the actual entrance with a local collaborator.','Record surprises, corrections and help needed. If the model misses important details, add a site check or use a simpler reference image.'],
+ ['Host workload','Who picks up the extra work?','Have artists and hosts redraw boundaries together. Stage a revision and withdrawal. Compare reviewing every piece with approving regular contributors in advance.','Track time, exceptions and who intervenes. If review shifts too much work to staff, narrow the submission options or change the schedule.'],
+ ['Discovery','Did someone miss the invitation or choose to pass?','Compare a sign, a visible demonstration and a map. Ask what visitors thought was available before offering help.','Separate missing the cue, misunderstanding, declining and failing to open. Change the invitation or the entry step according to where people got stuck.'],
+ ['Shared attention','Can two visitors still talk about the same thing?','Walk in pairs with working AR. Change one person’s view. Ask each to point out a detail, then return later and try to find it again.','Watch pointing, conversation and lost alignment. Ask what felt surprising or enjoyable and what the site added. Try a shared display if phones get in the way.'],
+ ['Access & comfort','Who can participate comfortably?','Compare seated and moving visits. Offer camera-free access and optional stationary immersion. Invite people to stop, switch or leave.','Ask about fatigue, attention to the room and reasons for stopping. Simplify exit and recovery, or keep the camera-free experience as the main route.']
+];
+const bookInfo=[
+ ['Could one gallery support all three roles?','An artist needs to judge a placement. A host needs to manage the show. A visitor needs a choice about joining.','One possibility is a shared exhibition. Follow a fictional artwork, <i>Prism</i>, from a desktop layout to an approved gallery position and a visitor’s phone.','A scheduled show with a shared projection might meet the same needs.','needs','Stakeholder synthesis'],
+ ['Can the artist judge the work from the entrance?','A developer described export errors. A host used site walkthroughs. All 11 answering the multi-select authoring item chose contextual preview.','Let the artist move, rotate or resize a copy in a gallery model, undo a change and check the doorway view before submitting.','A local collaborator could send a photo from the doorway.','survey/2','Authoring responses','interviews/1','Developer account'],
+ ['How would a passerby know there is a show?','An artist worried that people could walk past. A producer recalled how watching someone interact made the first action visible.','A sign offers a detour. Visitors can follow the artist’s sequence, wander and ask for context, or keep walking.','Compare the sign with a live demonstration or a map.','survey/0','Discovery responses','field','Field routes'],
+ ['Who can put work here, and who can take it down?','One host balanced staff time, limited space and public trust. Survey responses differed on who should approve work.','The host invites contributors, assigns bays and reviews a version for the show dates. The artist can revise it. The host can withdraw it for everyone.','Approve repeat contributors in advance and review exceptions.','interviews/3','Organizer account','survey/3','Approval preferences'],
+ ['Can we share a place and choose different views?','In separate survey ratings, 10/15 valued awareness and 10/15 valued natural communication highly. Five of fifteen rated identical placement that highly.','Keep the approved position fixed. Each visitor can hide the artwork on their own phone. Only the host can withdraw it from the exhibition.','A shared display could make it easier to tell what a companion sees.','survey/0','Participation barriers']
+];
+function plan(){
+ let s=state.host, moved=s>=2, visible=s===3;
+ return '<svg viewBox="0 0 550 295" xmlns="http://www.w3.org/2000/svg"><rect x="7" y="6" width="536" height="282" fill="white" stroke="#171717" stroke-width="3"/><path d="M9 201H541V286H9Z" fill="#eee"/><path d="M275 6V201" stroke="#171717" stroke-width="2"/><path d="M8 201H542" stroke="#555" stroke-width="2" stroke-dasharray="8 5"/><g font-size="18"><text x="24" y="37">Bay A   /   Prism</text><text x="293" y="37">Bay B   /   Guest</text><text x="292" y="254">Public walkway</text><rect x="380" y="82" width="60" height="60" fill="#171717"/><text x="410" y="172" text-anchor="middle">Published</text>'+(s===4?'<text x="140" y="120" text-anchor="middle">Withdrawn</text>':'<g transform="translate('+(moved?'140 112':'140 201')+')"><rect x="-32" y="-32" width="64" height="64" stroke="#171717" stroke-width="2.5" fill="'+(visible?'#171717':'white')+'"/><text y="'+(moved?60:-48)+'" text-anchor="middle">'+['Pending','Returned','Revised','Published'][s]+'</text></g>')+'</g></svg>';
+}
+function demo(){
+ let s=state,graphic='',controls='',caption='',top='';
+ switch(s.leaf){
+ case 0:graphic=art('show','Hypothetical gallery with a prism, visitors and an entrance');caption='Prism stays in one assigned place for the show. Visitors decide whether to see it.';break;
+ case 1:graphic=art(['import','adjust','preview'][s.author],['Sideways import beside a person','Upright piece with selection handles','Simplified elevation through the doorway'][s.author]);
+ controls=tabs('author',['Inspect the asset','Rotate 90°','View from doorway']);caption=['Inspect the asset. The imported piece lies sideways beside a person.','Author in context. The artist turns Prism upright. Select the first frame to undo.','Preview the experience. Does the narrow face read as intended from the doorway?'][s.author];break;
+ case 3:graphic=art('','Floor plan with two bays and a public walkway','',plan());caption=['The submitted footprint crosses the walkway. Only the artist and reviewer see the draft.','The host asks the artist to keep the walkway clear.','The artist moves Prism inside Bay A and submits the revision.','The host publishes this version for the show. Further edits would stay private during review.','The host withdraws Prism for everyone. The guest piece stays public.'][s.host];
+ controls='<div class="tabs">'+(s.host?btn('host',0,'Start over'):'')+(s.host<4?btn('host',s.host+1,['Request changes →','Move and resubmit →','Approve and publish →','Withdraw for everyone →'][s.host]):'')+'</div>';break;
+ case 2:{
+ const [x,y]=[[122,107],[180,60],[303,108]][s.choice];
+ graphic=art('','A sign beside a walking path offers a detour to a digital exhibit.','',ART['050'].replace('cx="122" cy="107"','cx="'+x+'" cy="'+y+'"'));
+ controls=tabs('choice',['Notice the sign','Open the show','Keep walking']);
+ caption=['Notice the invitation. The dark dot marks the passerby’s choice.','Opt in. The sign opens the show. The visitor still needs a way to locate the work or read about it.','Pass by. Understanding the invitation and declining is a valid outcome.'][s.choice];
+ top='<p class="small"><b>14/17</b> expected a sign or marker &nbsp; · &nbsp; <b>13/17</b> expected to see someone interact<br>S10 allowed multiple selections. These were expectations.</p>';break;}
+ case 4:{
+ top=tabs('mode',['Viewpoint','Personal visibility']);
+ if(!s.mode)return '<div class="leaf stack tight">'+top+paired()+'</div>';
+ let key=s.a?(s.b?'both-on':'a-on-b-off'):(s.b?'a-off-b-on':'both-off');
+ graphic=art(key,'Fixed placement. Phone A '+(s.a?'shows':'hides')+' Prism. Phone B '+(s.b?'shows':'hides')+' Prism.');
+ controls='<div class="tabs">'+['a','b'].map(k=>btn(k,1-s[k],'Visitor '+k.toUpperCase()+' · '+(s[k]?'shown':'hidden'),!!s[k])).join('')+'</div>';
+ caption=(s.a&&s.b?'Both visitors see Prism.':s.a?'Only A sees Prism.':s.b?'Only B sees Prism.':'Neither visitor sees Prism.')+' The work remains published. The phones illustrate visibility only.';break;}
+ }
+ return '<div class="leaf stack tight">'+top+graphic+controls+note(caption)+'</div>';
+}
+function book(){
+ const j=state.leaf;if(!j&&!state.story)return overview();
+ const tag='Discussion only &nbsp; / &nbsp; '+(j===5?'Proposed evaluation':'Speculative interaction')+' &nbsp; / &nbsp; '+(j+1)+' of 6';
+ const nav='<div class="tabs noprint">'+leaves.map((v,i)=>link('book/'+i,v,'btn '+(i===j?'primary':''))).join('')+'</div>';
+ if(j===5){let t=studies[state.test];return head(tag,'What evidence would change the design?')+nav+'<div class="columns">'+tabs('test',studies.map(t=>t[0]),'side')+'<div class="stack"><h2>'+t[1]+'</h2><p>'+t[2]+'</p><div class="label rule">What to watch for</div><p>'+t[3]+'</p></div></div>'+note('These are possible studies. We can stage decisions with participants. Testing alignment on a return visit requires a working spatial reference.')}
+ let d=bookInfo[j];
+ if(j===4&&!state.mode)d=['Can we point to the same artwork from different places?',d[1],'Give companions a common reference in the room. Let each person walk around it and describe a detail from their own position.',d[3],'field/2','Shared attention on site'];
+ return head(tag,d[0])+nav+(!j?btn('story',0,'← Four design implications'):'')+'<div class="split book"><div class="stack proof"><div class="label">Why this matters</div><p>'+d[1]+'</p><div class="flow">'+(j>0?link('connections/'+j,'Theme evidence ↗'):'')+link(d[4],d[5]+' ↗')+(d[6]?link(d[6],d[7]+' ↗'):'')+'</div><div class="label rule">One idea to test</div><p>'+d[2]+'</p>'+note(d[3])+'</div>'+demo()+'</div>';
+}
+const sub={field:'route',interviews:'person',survey:'survey',connections:'need',book:'leaf'};
+const limits={route:2,person:4,survey:3,need:4,leaf:5};
+const keyOf=()=>sub[pages[page]];
+function target(i){let name=pages[i],k=sub[name];return name+(k?'/'+state[k]:'')}
+function adjacent(dir){
+ if(page===11){let j=state.leaf+dir;return j<0||j>=leaves.length?'discussion':'book/'+j}
+ return page+dir===11?'book/0':page+dir===9?'connections/0':pages[page+dir];
+}
+function menu(){
+ return '<h2 id="paneltitle">Wander AR</h2><h3>Four-minute research opening</h3>'+names.slice(0,10).map((n,i)=>link(target(i),pad(i+1)+' &nbsp; '+n,'indexlink')).join('')+'<h3>Discussion</h3>'+link('discussion','Director questions','indexlink')+'<h3>Optional design flipbook</h3>'+leaves.map((n,i)=>link('book/'+i,n,'indexlink')).join('')+'<p class="small">← → move through the talk or turn pages. I opens contents. F toggles fullscreen. Esc closes a panel. Print saves the opening, discussion and one view per flipbook page.</p><button data-do="printAll">Print expanded reference views</button>';
+}
+function panel(html){$('#panel').innerHTML=html;let d=$('dialog');if(!d.open)d.showModal();d.scrollTop=0;d.querySelector('button').focus()}
+function render(turn=false){
+ let b=page===11;
+ $('#screen').innerHTML='<article class="slide'+(turn?' turn':'')+'">'+(b?book():research(page))+'</article>';
+ const next=b?(state.leaf===5?'Discussion':leaves[state.leaf+1]):names[page+1];
+ const back=returnTo&&!b?link(returnTo,'↩ Back to sketch','btn'):b?link('discussion','Discussion','btn'):page>0&&page<10?link('discussion','Q&A','btn'):'';
+ $('#foot').innerHTML='<div class="meter" style="width:'+100*(b?(state.leaf+1)/6:Math.min(1,(page+1)/10))+'%"></div><span class="pos">'+(b?pad(state.leaf+1)+' / 06':page===10?'Q&A':pad(page+1)+' / 10')+'</span><span class="sectionname">'+(b?'Design flipbook':page===10?'Director discussion':page===9?'End of opening':'Research opening')+'</span><div class="push"></div>'+back+(page?link(adjacent(-1),'<span aria-hidden="true">←</span><span class="sr">Previous</span>','btn'):'')+link(adjacent(1),next+' <span aria-hidden="true">→</span>','btn primary next');
+ document.title=(b?leaves[state.leaf]:names[page])+' · Wander AR';
+}
+function navigate(){
+ let [name,n]=location.hash.slice(1).split('/'),old=page,prior=state.leaf;
+ page=Math.max(0,pages.indexOf(name));let k=keyOf();
+ if(k&&n!==undefined&&Number.isInteger(+n)&&+n>=0&&+n<=limits[k])state[k]=+n;
+ if(old===11&&page<10)returnTo='book/'+prior;
+ if(page===0||page>=10)returnTo='';
+ if(page===11&&state.leaf===0)state.story=0;
+ if($('dialog').open)$('dialog').close();
+ render(old===11&&page===11&&prior!==state.leaf);
+ $('#screen').focus({preventScroll:true});window.scrollTo(0,0);
+ $('#announce').textContent=document.title;
+
+}
+async function action(a){
+ let d=$('dialog');
+ if(a==='printAll'){d.close();expandedPrint=true;window.print();return}
+ if(a==='close'){d.close();return}
+ if(a==='index'){panel(menu());return}
+ if(a==='full')try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(e){panel('<h2 id="paneltitle">Fullscreen</h2><p>This browser restricts fullscreen here. Use the browser’s fullscreen command or open the saved file in a separate browser window.</p>')}
+}
+document.addEventListener('click',e=>{
+ let a=e.target.closest('a[href^="#"]');
+ if(a){if(a.hash==='#book/0')state.story=0;if($('dialog').open)$('dialog').close();if(a.hash===location.hash)navigate();return}
+ let b=e.target.closest('button');if(!b)return;
+ if(b.dataset.do){action(b.dataset.do);return}
+ let k=b.dataset.set;if(!k)return;
+ state[k]=+b.dataset.val;
+ if(k==='story')window.scrollTo(0,0);
+ if(k===keyOf())history.replaceState(null,'','#'+target(page));
+ render();
+ let f=$('button[data-set="'+k+'"][data-val="'+state[k]+'"]')||Array.from(document.querySelectorAll('button[data-set="'+k+'"]')).pop();
+ if(f)f.focus({preventScroll:true});
+ $('#announce').textContent=$('.leaf')?.textContent||$('#screen').innerText;
+});
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.metaKey||e.ctrlKey||$('dialog').open)return;
+ let k=e.key.toLowerCase();
+ if(['arrowleft','arrowright','pagedown','pageup','home','end'].includes(k)){
+  e.preventDefault();let dest=k==='home'?'title':k==='end'?'discussion':adjacent(['arrowleft','pageup'].includes(k)?-1:1);if(dest)location.hash=dest;
+ }else if(['i','f'].includes(k)&&!e.repeat)action({i:'index',f:'full'}[k]);
+});
+let expandedPrint=false;
+function printViews(){
+ const saved={...state};state.eye=0;state.story=0;let h='';
+ function add(i,caption=''){h+='<article class="slide">'+(i===11?book():research(i))+note(caption)+'</article>'}
+ if(!expandedPrint){
+  Object.assign(state,{route:2,person:0,survey:0,need:0,author:1,host:2,choice:0,mode:0,angle:0,test:0});
+  for(let i=0;i<=10;i++)add(i);
+  for(let j=0;j<6;j++){state.leaf=j;add(11)}
+  Object.assign(state,saved);$('#print').innerHTML=h;return;
+ }
+ for(let i=0;i<=10;i++){
+  let k=sub[pages[i]];
+  if(k)for(let j=0;j<=limits[k];j++){state[k]=j;add(i,({route:['Start','Explore','Find context'],person:cases.map(c=>c[0]),survey:surveys.map(s=>s[0]),need:['Four themes',...themes]})[k][j])}
+  else add(i)
+ }
+ for(let j=0;j<6;j++){
+  state.leaf=j;
+  if(j===0){add(11);state.story=1;add(11)}
+  else if(j===4){state.mode=0;add(11);state.mode=1;for(let a of [1,0])for(let b of [1,0]){state.a=a;state.b=b;add(11)}}
+  else{let k=['','author','choice','host','','test'][j];for(let n=0;n<[1,3,3,5,1,5][j];n++){if(k)state[k]=n;add(11)}}
+ }
+ Object.assign(state,saved);$('#print').innerHTML=h;
+}
+window.addEventListener('beforeprint',printViews);
+window.addEventListener('afterprint',()=>{expandedPrint=false;$('#print').replaceChildren()});
+window.addEventListener('hashchange',navigate);
+
+
+// Spatial implications. The four drawings use the same scene order as the team's reference.
+function sketch(body,box='0 0 340 280'){
+ return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+box+'"><g stroke="#202020" stroke-width="2" fill="none" stroke-linejoin="round">'+body+'</g></svg>';
+}
+function label(x,y,t,size=17){
+ return '<text x="'+x+'" y="'+y+'" font-size="'+size+'" text-anchor="middle" fill="#171717" stroke="none">'+t+'</text>';
+}
+const diagrams=[
+ sketch('<path d="M10 202V73L149 5L330 76V205L189 274Z" fill="#fff"/><path d="M10 202L149 132V5M149 132L330 205"/><path d="M54 180V87L119 53V146Z" fill="#ddd"/><path d="M169 108L278 149V199L169 158Z" stroke="#888"/><path d="M157 136L185 169L171 204L135 191Z" fill="#333"/><path d="M171 204V250M171 204L119 228M171 204L226 224" stroke-dasharray="5 5"/><circle cx="237" cy="190" r="10" fill="white"/><path d="M237 200V236M224 214H250M227 254L237 236L247 254" stroke-width="3"/>'),
+ sketch('<rect x="6" y="6" width="328" height="268" rx="5"/><path d="M44 260Q184 160 137 85Q91 14 246 14" stroke="#ddd" stroke-width="27"/><path d="M44 260Q184 160 137 85Q91 14 246 14" stroke-dasharray="7 7" stroke-width="3"/>'+[[48,55],[271,69],[58,156],[274,213]].map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="21" fill="#f4f4f4" stroke="#888"/>').join('')+'<rect x="191" y="135" width="50" height="40" rx="3" fill="#ccc"/><circle cx="135" cy="183" r="9" fill="#171717"/><path d="M135 183L216 155" stroke-dasharray="5 5"/>'+label(219,117,'Discovery')),
+ sketch('<rect x="10" y="5" width="320" height="270" rx="5"/><g stroke-dasharray="8 5"><rect x="24" y="19" width="139" height="242" fill="#eee"/><rect x="176" y="19" width="139" height="115" fill="#ddd"/><rect x="176" y="146" width="139" height="115"/></g>'+label(94,51,'Artist A')+label(245,51,'Artist B')+label(245,187,'Public zone')+'<g fill="#333"><rect x="55" y="97" width="27" height="27" rx="3"/><rect x="99" y="185" width="27" height="27" rx="3"/><rect x="234" y="76" width="27" height="27" rx="3"/></g>'),
+ sketch('<ellipse cx="170" cy="146" rx="154" ry="115" stroke-dasharray="8 7" stroke="#777"/>'+label(170,69,'Shared artwork')+'<path d="M42 159Q109 243 239 225" stroke="#888" stroke-dasharray="6 6"/><path d="M138 117L170 97L202 117V157L170 178L138 157Z" fill="#ddd"/><path d="M138 117L170 137V178L138 157Z" fill="#333"/><path d="M170 137L202 117"/><circle cx="45" cy="136" r="16"/><circle cx="272" cy="210" r="16"/><path d="M45 136L138 142M202 153L272 210" stroke-dasharray="7 6"/>'+label(45,106,'Visitor A')+label(274,181,'Visitor B'))
+];
+const implications=[
+ ['Creator authoring','All 11 answering the multi-select authoring question wanted to preview the fit.','Could an artist judge scale against a person and a doorway before submitting?',1],
+ ['Visitor exploration','At Oakland, a couple used a map to pursue their own question.','Could a cue invite a detour while leaving the route up to the visitor?',2],
+ ['Organizer governance','One host simplified a nine-screen venue to help newcomers exhibit.','Could assigned areas give artists freedom while keeping public space clear?',3],
+ ['Social co-presence','In separate ratings, 10/15 valued awareness and 10/15 valued natural conversation.','Could companions point to the same piece while choosing different views?',4]
+];
+function overview(){
+ return head('Design implications     /     Possibilities to discuss','What could these needs mean in practice?')+
+ '<div class="matrix">'+implications.map(([t,e,q,j],i)=>link('book/'+j,art('',t,'',diagrams[i])+'<div class="stack tight"><h2>'+t+' ↗</h2>'+note(e)+'<p>'+q+'</p></div>','scene')).join('')+'</div><div class="flow rule">'+btn('story',1,'Follow one gallery example →')+note('Select a scene to try an interaction and trace its evidence.')+'</div>';
+}
+function sight(){
+ let k=state.eye,svg=ART['020'];
+ if(k){
+  const xml=new DOMParser().parseFromString(svg,'image/svg+xml').documentElement;
+  for(const i of k===1?[3,7,8,9,10]:[2,4,5,6,10])xml.children[i].setAttribute('opacity','.14');
+  const path=xml.children[k===1?6:9];path.setAttribute('stroke-width','2.1');
+  const [x,y]=k===1?[148,72]:[194,72];
+  svg=new XMLSerializer().serializeToString(xml).replace('</svg>','<circle cx="'+x+'" cy="'+y+'" r="3" fill="white" stroke="#171717"/></svg>');
+ }
+ return '<div class="stack tight">'+art('020','Two independent sightlines to one fixed work.','bigart',svg)+tabs('eye',['Both visitors','Left sightline','Right sightline'],'tabs center')+'</div>';
+}
+// The plan and both orthographic views share a cube and camera positions.
+// World x points right, y points down in plan, and z points up.
+function cube(dx,dy,cx,cy){
+ const r=Math.hypot(dx,dy),a=dx/r,b=dy/r,el=.28;
+ const pt=([x,y,z])=>[cx+26*(x*b-y*a),cy+26*((x*a+y*b)*Math.sin(el)-z*Math.cos(el))].join(',');
+ const poly=(v,f)=>'<polygon points="'+v.map(pt).join(' ')+'" fill="'+f+'"/>';
+ let x=Math.sign(dx),y=Math.sign(dy);
+ return poly([[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]],'white')+
+ (x?poly([[x,-1,1],[x,1,1],[x,1,-1],[x,-1,-1]],x<0?'#252525':'#bdbdbd'):'')+
+ (y?poly([[-1,y,1],[1,y,1],[1,y,-1],[-1,y,-1]],y>0?'#777':'#eee'):'');
+}
+function paired(){
+ const A=[-90,40],B=[[90,40],[0,93],[-60,76]][state.angle];
+ let s='<ellipse cx="132" cy="130" rx="119" ry="108" stroke-dasharray="6 6" stroke="#888"/>'+label(132,57,'Shared position')+
+ '<path d="M42 170L132 130L'+(132+B[0])+' '+(130+B[1])+'" stroke-dasharray="5 4"/><rect x="113" y="111" width="38" height="38" fill="white"/><path d="M113 111V149" stroke-width="5"/><path d="M113 149H151" stroke="#777" stroke-width="5"/><path d="M151 111V149" stroke="#bbb" stroke-width="5"/>';
+ for(const [i,[x,y]] of [A,B].entries()){
+  s+='<circle cx="'+(132+x)+'" cy="'+(130+y)+'" r="9" fill="#171717"/>'+label(132+x,162+y,i?'B':'A')+cube(x,y,340,61+i*137)+label(340,122+i*137,i?'B sees':'A sees');
+ }
+ return art('','Plan on the left. Angled views on the right change with visitor B’s position.','',sketch(s,'0 0 410 272'))+tabs('angle',['Across from A','Around the corner','Near A'])+note('Move B around the same cube. The two angled views show which faces each person can see.');
+}
+
+
+const themeEvidence=[
+ ['Artists need to judge how the work will come across in a particular room.','Interview accounts',roles[0][3],'interviews/1','Survey and literature','All 11 answering S16 selected previewing the fit. Nine selected adjustment. Multiple choices were allowed. CoCreatAR also shows what a local partner can add.','survey/2',roles[0][8]],
+ ['People need to notice an invitation and choose whether to follow it.', 'Field evidence',roles[2][3],'field','Interview and survey','An artist worried that an exhibit could go unnoticed. In S10, 14/17 expected a physical marker and 13/17 expected to see someone interact. Multiple choices were allowed.','survey/0','When does a cue help someone explore, and when does it interrupt their visit?'],
+ ['Hosts need authority over the space and enough time to support contributors.','Organizer account',roles[1][3],'interviews/3','Survey on authority',roles[1][5]+' This was a single choice.','survey/3',roles[1][8]],
+ ['Companions need to stay aware of each other while exploring the same place.','Observation and interview','At Fernbank, adults and children could attend to the same response. A producer recalled how watching another person move could reveal what to do.','field/2','Survey on being together','In separate S07 ratings, 10/15 rated awareness very or extremely important, 10/15 rated natural communication that highly and 5/15 did so for seeing the same work at the same position.','survey/0','When do companions need to see exactly the same thing to talk about it?']
+];
+function connections(){
+ let j=state.need,t=themeEvidence[j-1];
+ let title=head('Research synthesis     /     Four themes','Where do the methods point to a common need?');
+ if(!j)return title+'<div>'+themes.map((v,i)=>row(v,themeEvidence[i][0],themeEvidence[i][1]+' &nbsp; · &nbsp; '+themeEvidence[i][4],'connections/'+(i+1))).join('')+'</div>'+note('These themes are our interpretation. Select one to compare the evidence and see what remains uncertain.');
+ return head('Research synthesis     /     '+themes[j-1],t[0])+tabs('need',['All themes',...themes])+'<div class="pair">'+[1,4].map(k=>'<section class="stack rule"><div class="label">'+t[k]+'</div><p>'+t[k+1]+'</p>'+link(t[k+2],k===1?'Read the account →':j===4?'See related barriers →':'See the responses →')+'</section>').join('')+'</div><p class="rule"><b>What we still need to understand</b> &nbsp; '+t[7]+'</p>';
+}
+navigate();
+
+</script></body></html>
