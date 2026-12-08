@@ -647,12 +647,24 @@ window.addEventListener('hashchange',navigate);
       const statements=['Shared attention to the same work, without losing awareness of each other.','Encounter a work through curiosity and movement, not just a search for a known destination.','The physical surroundings are part of the meaning of the work.','Approachable invitations, familiar devices and alternatives to compulsory equipment.','A casual creator can place a work in situ; an advanced creator can compose remotely.','People and organizers choose what they participate in and what is published.'];
       status=statements[g];
       c=[];
-    }else if(kind==='place'){
-      const t=(s.depth-8)/87,z=t<.5?1.8-t*1.7:-.25-(t-.5)*2.5,yy=212-z*54,behind=z<.35,blocked=behind&&s.occ;
-      a=frame(18,18,336,364,'FLOOR PLAN · WORLD POSITION')+plan(35,65,302,295)+line(112,212-.35*54,239,212-.35*54,'stroke="#444" stroke-width="9"')+small(46,177,'Physical partition')+
-      person(174,336,.64)+line(174,308,174,yy,dash)+rect(162,yy-11,24,22,'#888')+label(190,yy-15,'Artwork')+small(196,344,'Visitor')+
+     }else if(kind==='place'){
+      const t=(s.depth-8)/87,z=t<.5?1.8-t*1.7:-.25-(t-.5)*2.5,artX=-.15,wallZ=.35,eye=[0,1.55,2.8],blocked=z<wallZ&&s.occ,behind=z<wallZ;
+      // Top-down projection: +X right, +Z toward the visitor (down).
+      // The perspective camera looks from +Z toward the origin; both views use the same world positions.
+      const mapX=x=>186+x*37,mapY=z=>202+z*37;
+      const ax=mapX(artX),ay=mapY(z),vx=mapX(eye[0]),vy=mapY(eye[2]),wy=mapY(wallZ);
+      a=frame(18,18,336,364,'FLOOR PLAN · WORLD POSITION')+
+      rect(mapX(-3.9),mapY(-3.3),7.8*37,6.6*37,'white')+grid(mapX(-3.9),mapY(-3.3),7.8*37,6.6*37,8)+
+      path('M'+mapX(-3.9)+' '+mapY(3.3)+' V'+mapY(-3.3)+' H'+mapX(3.9)+' V'+mapY(3.3)+' H'+mapX(-3.9)+' Z','stroke-width="3"')+
+      line(vx,vy,ax,ay,dash)+
+      rect(mapX(-1.05),wy-.055*37,1.8*37,.11*37,'#888','stroke="#444"')+
+      small(mapX(-1.05)-7,wy-8,'Partition','end')+
+      '<g transform="translate('+ax+' '+ay+') rotate(25)">'+rect(-.36*37,-.36*37,.72*37,.72*37,'#888')+'</g>'+
+      label(ax+24,ay-12,'Artwork')+
+      circ(vx,vy,8,'#222')+path('M'+(vx-6)+' '+(vy-12)+' L'+vx+' '+(vy-22)+' L'+(vx+6)+' '+(vy-12),'fill="#222"')+
+      small(vx,vy+22,'Visitor','middle')+
       frame(372,18,330,364,'VISITOR VIEW · SAME ROOM')+
-      sharedCamera(387,62,300,277,90,0,{eye:[0,1.55,2.8],target:[0,.85,0],objects:[{x:-.15,z:z,size:.36,y:.26,yaw:25,pad:false}],partition:true,occlusion:s.occ})+
+      sharedCamera(387,62,300,277,90,0,{eye,target:[0,.85,0],objects:[{x:artX,z,size:.36,y:.26,yaw:25,pad:false}],partition:true,occlusion:s.occ})+
       small(537,358,s.occ?(behind?'Artwork behind physical partition':'Artwork in front of partition'):(behind?'Artwork incorrectly drawn over wall':'Artwork in front of partition'),'middle');
       c=[range('depth','Move artwork through the room',8,95,1,s.depth,'%'),btn('occ','Physical occlusion',s.occ)];
       status=blocked?'The wall hides the cube behind it. Turn off physical occlusion to compare.':behind?'The wall is still visible, but the digital cube is incorrectly painted over it.':'The cube is in front of the wall, so both occlusion settings show it correctly.';
