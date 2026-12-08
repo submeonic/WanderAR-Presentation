@@ -180,6 +180,76 @@ dialog h3{font-size:.9em}
 @media(max-width:850px){.methodgrid,.book2{grid-template-columns:1fr;gap:1.25em}.book2 .leaf{border-left:0;border-top:1px solid #aaa;padding:1em 0 0}.book2 svg{max-height:45vh}.goalgrid{grid-template-columns:1fr 1fr}.methodgrid .ill{height:25vh}}
 @media(max-width:550px){.researchgrid,.goalgrid{grid-template-columns:1fr}.mapping{grid-template-columns:1fr 1.5fr;gap:0 .6em}.mapping>div{font-size:.78em}.book2 svg{max-height:none}.book2 .controls{justify-content:flex-start}}
 @media print{.printonly{display:block}.book2 .controls{display:none}.book2 svg{max-height:90mm}.book2{grid-template-columns:1fr 1.35fr}.goalgrid{grid-template-columns:repeat(3,1fr)}}
+
+/* V3: stationary presentation shell and consistent interaction stage */
+@media screen {
+ html,body{height:100%;overflow:hidden}
+ body{height:100dvh;min-height:0;display:grid;grid-template-rows:clamp(52px,7.5vh,80px) minmax(0,1fr) clamp(60px,8vh,84px)}
+ body>header,body>footer{height:100%;min-height:0;flex-wrap:nowrap;background:#fff;z-index:5}
+ body>footer{display:grid;grid-template-columns:5.5em minmax(0,1fr) 7.6em 9em;gap:.75em;align-items:center}
+ footer .push{display:none}footer .navslot{display:flex;justify-content:center;min-width:0}footer .navslot button{width:100%}footer .meter{position:absolute;top:0}footer a.btn{width:100%;min-width:0;justify-content:center;white-space:nowrap}
+ footer .sectionname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ #screen{display:block;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;outline:none}
+ #screen .slide{margin:0 auto;min-height:100%;justify-content:flex-start;padding-block:clamp(17px,3vh,36px)}
+ #screen .slide:has(.hero){justify-content:center}
+ .slide{gap:clamp(12px,2vh,28px)}
+ .slide h1{font-size:clamp(29px,2.65rem,67px);line-height:1.05}
+ .book2{grid-template-columns:minmax(215px,.66fr) minmax(0,1.34fr);gap:clamp(20px,3vw,56px);align-items:start}
+ .book2 .leaf{padding:0;border:0;min-width:0}
+ .book2 .stack{gap:.65em}
+ .book2 .tile{padding:.34em 0;border-top:0}
+ .book2 .large{font-size:1.15em;line-height:1.35}
+ .book2 .rule{padding-top:.7em}
+ .viz{min-width:0;display:flex;flex-direction:column;gap:.48rem}
+ .vizstage{background:#fafafa;border:1px solid #bcbcbc;position:relative;aspect-ratio:720/400;overflow:hidden}
+ .vizstage svg{display:block;width:100%;height:100%;max-height:none!important}
+ .vizstatus{font-size:var(--small);color:#303030;line-height:1.35;min-height:2.7em;text-align:left;display:flex;align-items:flex-start;gap:.55em}
+ .vizstatus:before{content:"";display:block;flex:none;width:.55em;height:.55em;background:#222;margin-top:.43em}
+ .vizcontrols{display:flex;align-items:center;flex-wrap:wrap;gap:.3em;min-height:2.5em}
+ .vizcontrols button{font-size:var(--small);min-height:2.35em;padding:.36em .62em}
+ .vizcontrols .rangebox{display:flex;align-items:center;gap:.5em;flex:1 1 100%;font-size:var(--small);text-align:left}
+ .rangebox input{flex:1;min-width:80px;accent-color:#222;cursor:ew-resize}
+ .rangebox output{font-variant-numeric:tabular-nums;min-width:3em;text-align:right}
+ .vizcontrols input[type=text]{font:inherit;font-size:var(--small);min-width:0;flex:1 1 150px;padding:.45em;border:1px solid #999}
+ .vizreset{margin-left:auto}
+ .problemgrid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(210px,.6fr);gap:3vw;align-items:start}
+ .problemgrid .tile{padding:.48em 0}
+ .goalux{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:3vw;align-items:start}
+ .goalux .goalgrid{grid-template-columns:1fr 1fr;gap:0 1vw}
+ .goalux .tile{padding:.43em 0}
+ .goalux .tile button{display:block;text-align:left;border:0;padding:0;min-height:0;background:transparent;font-size:1em}
+ .goalux .tile button[aria-pressed=true]{color:#111;text-decoration:underline;text-underline-offset:.2em}
+ .goalux .tile button:focus-visible{outline-offset:2px}
+ .vizstage .hot{cursor:pointer}
+ .vizstage .hot:hover .hit,.vizstage .hot:focus-visible .hit{stroke-width:3.5;stroke:#111}
+ .vizstage .hot:focus-visible{outline:0}
+}
+@media screen and (max-width:1000px) {
+ .book2{grid-template-columns:minmax(180px,.64fr) minmax(0,1.36fr);gap:20px}
+}
+@media screen and (max-width:750px),(max-aspect-ratio:6/5) {
+ body{grid-template-rows:58px minmax(0,1fr) 65px}
+ body>header,body>footer{padding-inline:4vw}
+ #screen{scrollbar-gutter:auto}
+ #screen .slide{padding:20px 4vw;gap:18px}
+ .slide h1{font-size:clamp(28px,5vw,42px)}
+ .book2,.problemgrid,.goalux{grid-template-columns:1fr;gap:18px}
+ .book2 .stack{gap:.35em}.book2 .stack .tile{padding:.18em 0}
+ .book2 .leaf{padding:0;border:0}
+ .goalux .goalgrid{grid-template-columns:1fr 1fr}
+ .vizstatus{min-height:0}
+ footer{grid-template-columns:4.5em minmax(0,1fr) 5.5em 6.5em!important;gap:.4em!important}
+ footer .sectionname{display:block!important;font-size:12px}
+ .vizcontrols button{font-size:14px}
+}
+@media screen and (max-width:420px) {
+ body>footer{grid-template-columns:4.5em minmax(0,1fr) 5.2em 6em!important}
+ footer .sectionname{display:none!important}
+ footer .pos{grid-column:1}footer .navslot:nth-last-child(2){grid-column:3}
+ .goalux .goalgrid{grid-template-columns:1fr}
+}
+@media print{.vizstage{border:1px solid #999}.vizstage svg{display:block;width:100%;max-height:85mm}.vizcontrols{display:none!important}.vizstatus{font-size:10pt}.book2{grid-template-columns:1fr 1.4fr}.problemgrid,.goalux{display:grid;grid-template-columns:1.2fr .8fr;gap:1em}}
+
 </style></head>
 <body>
 <header><a class="brand" href="#title" aria-label="Wander AR home"><svg width="30" height="32" viewBox="0 0 32 34" aria-hidden="true"><path d="M16 1 30 8 30 25 16 33 2 25 2 8Z" fill="#fff" stroke="currentColor" stroke-width="1.6"/><path d="M2 8 16 15 30 8V25L16 33V15L2 8" fill="currentColor" stroke="currentColor" stroke-width="1.5"/></svg>Wander AR</a><span class="mast">MS-HCI midpoint presentation</span><nav><button data-do="index" aria-keyshortcuts="i">Contents</button><button data-do="full" aria-label="Toggle fullscreen" title="Fullscreen (F)"><svg viewBox="0 0 22 22" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9V3H9M13 3H19V9M19 13V19H13M9 19H3V13"/></svg></button></nav></header>
@@ -273,9 +343,9 @@ function methodVisual(i){
  if(i===2)return svg([['Developer','Export / scale'],['Artist','Visibility / feedback'],['Organizer','Hosting / allocation'],['Producer','Entry / interaction']].map(([t,s],j)=>rect(25+(j%2)*315,28+Math.floor(j/2)*103,275,80,j%2?'white':'#eee')+txt(162+(j%2)*315,59+Math.floor(j/2)*103,t,19,'middle',700)+txt(162+(j%2)*315,86+Math.floor(j/2)*103,s,15)).join('')+path('M162 211 V239 H478 V211 M320 239 V266')+rect(168,266,304,54,'white')+txt(320,298,'31 takeaways → 10 directions',18),'Four interview cases contribute selected design opportunities');
  return svg([['Phone/tablet',23,23],['MR / AR access',5,23],['Preview fit',11,11]].map(([t,n,d],j)=>txt(20,50+j*105,t,18,'start',700)+rect(20,64+j*105,520,26,'#eee')+rect(20,64+j*105,520*n/d,26,'#333','stroke="none"')+txt(620,85+j*105,n+'/'+d,21,'end',700)).join(''),'Survey device access and creator preview preferences');
 }
-function method(i){const m=M[i];return head('03 / Research methods · '+pad(i+1)+' of 04',m.headline)+'<div class="methodgrid"><div class="stack"><div class="label">'+h(m.title)+'</div>'+note(m.method)+'<div class="label">Analysis</div>'+note(m.analysis)+'<div class="ill">'+methodVisual(i)+'</div></div><div class="stack"><div class="label">Summarized findings</div>'+m.findings.map(t=>'<div class="rule">'+h(t)+'</div>').join('')+'<div class="label">Contributing buckets</div>'+chips(m.b)+button('m:'+i,'Explore method & evidence ↗')+'</div></div>'+note(m.limit)}
+function method(i){const m=M[i];return head('03 / Research methods · '+pad(i+1)+' of 04',m.headline)+'<div class="methodgrid"><div class="stack"><div class="label">'+h(m.title)+'</div>'+note(m.method)+'<div class="label">Analysis</div>'+note(m.analysis)+'<div class="ill">'+methodVisual(i)+'</div></div><div class="stack"><div class="label">Summarized findings</div>'+m.findings.map(t=>'<div class="rule">'+h(t)+'</div>').join('')+'<div class="label">Contributing buckets</div>'+chips(m.b)+button('m:'+i,'Explore method & evidence ↗')+'</div></div>'}
 function mapping(){return head('05 / Research buckets → design implications','Translate findings into design principles.')+'<div class="mapping">'+B.map((b,i)=>'<div><b>B'+pad(i+1)+' · '+h(b[0])+'</b></div><div>'+primary[i].map(d=>'<button class="chip" data-act="d:'+d+'">DI'+pad(d+1)+' · '+h(D[d][0])+'</button>').join('')+'</div>').join('')+'</div>'+note('Grouped by primary bucket for clarity. Select an implication to trace additional contributing buckets and design responses.')}
-function decisions(){const groups=[['Encounter & discovery',[0,1,3]],['Co-presence & interaction',[2,4]],['Creator workflow',[5,6]],['Value, agency & ownership',[7,8,9,10]]];return head('06 / Prospective design decisions','From design principles to experiences.')+'<div class="researchgrid">'+groups.map(([t,ids])=>'<div class="tile"><div class="stack tight"><h2>'+h(t)+'</h2>'+ids.map(i=>link('book/'+i,F[i].title,'indexlink')).join('')+'<div class="chips">'+[...new Set(ids.flatMap(i=>F[i].di))].map(i=>chip(i,'d')).join('')+'</div></div></div>').join('')+'</div>'+note('These are proposed design responses, not established user requirements or evaluated solutions. Select any spread to explore it.')}
+function decisions(){const groups=[['Encounter & discovery',[0,1,3]],['Co-presence & interaction',[2,4]],['Creator workflow',[5,6]],['Value, agency & ownership',[7,8,9,10]]];return head('06 / Prospective design decisions','From design principles to experiences.')+'<div class="researchgrid">'+groups.map(([t,ids])=>'<div class="tile"><div class="stack tight"><h2>'+h(t)+'</h2>'+ids.map(i=>link('book/'+i,F[i].title,'indexlink')).join('')+'<div class="chips">'+[...new Set(ids.flatMap(i=>F[i].di))].map(i=>chip(i,'d')).join('')+'</div></div></div>').join('')+'</div>'+note('Select a spread to explore the design.')}
 const empty=()=>({pos:1,occ:true,pin:0,joined:false,qr:false,b:0,active:false,route:0,aligned:false,mode:0,obj:0,used:false,scale:1,rot:0,mat:0,saved:false,view:0,moved:0,published:false,sent:false,inbox:false,hidden:false,enabled:true,collected:false,stage:0,photo:false,layers:[true,false,false],artist:0,x:2,done:false,ended:false});
 function demo(f){
  let s=data,body='',status='',ctrl=f.steps.map((t,i)=>button('demo:'+i,t));
@@ -325,9 +395,9 @@ function demo(f){
 function flip(i){const f=F[i];return head('07 / Design interaction flipbook · '+pad(i+1)+' / '+pad(F.length),f.title)+'<div class="book2"><div class="stack"><div class="label">Design implications</div>'+f.di.map(d=>'<div class="tile"><span class="code">DI'+pad(d+1)+'</span><div><strong>'+h(D[d][0])+'</strong></div></div>').join('')+'<div class="label">Prospective design</div><p class="large">'+h(f.desc)+'</p><div class="rule"><div class="label">Try it</div>'+note(f.try)+'</div>'+chips(f.di,'d')+'</div>'+demo(f)+'</div>'+note('Conceptual interaction prototype · not an implemented AR system. '+f.status)}
 function panel(title,body){$('#panel').innerHTML='<h2 id="paneltitle">'+h(title)+'</h2>'+body;const d=$('dialog');if(!d.open)d.showModal()}
 function indexPanel(){let sections=[['01 / Problem space',0,3],['02–04 / Research',3,9],['05–06 / Translation to design',9,11],['07 / Design flipbook',11,pages.length]];panel('Contents',sections.map(([t,a,b])=>'<h3>'+h(t)+'</h3>'+pages.slice(a,b).map(([id,n],j)=>'<a href="#'+id+'" class="indexlink"><span class="code">'+pad(a+j+1)+'</span>'+h(n)+(a+j===idx?'<small>Current</small>':'')+'</a>').join('')).join('')+'<p class="small">← / → navigate · I contents · F fullscreen · Esc close · Home / End</p>'+button('print','Print presentation'))}
-function evidence(i){const m=M[i];panel(m.title,'<div class="label">Method & analysis</div><p>'+h(m.method)+'. '+h(m.analysis)+'</p>'+m.detail.map(([t,d])=>'<section class="evidence"><h3>'+h(t)+'</h3><p>'+h(d)+'</p></section>').join('')+(i===3?'<div class="pair">'+['S04','S06','S10','S13','S16','S14'].map(bars).join('')+'</div>':'')+'<h3>Contributing buckets</h3>'+chips(m.b)+'<h3>Limitations</h3>'+note(m.limit)+'<h3>Sources</h3>'+note(m.source))}
+function evidence(i){const m=M[i];panel(m.title,'<div class="label">Method & analysis</div><p>'+h(m.method)+'. '+h(m.analysis)+'</p>'+m.detail.map(([t,d])=>'<section class="evidence"><h3>'+h(t)+'</h3><p>'+h(d)+'</p></section>').join('')+(i===3?'<div class="pair">'+['S04','S06','S10','S13','S16','S14'].map(bars).join('')+'</div>':'')+'<h3>Contributing buckets</h3>'+chips(m.b)+'<h3>Sources</h3>'+note(m.source))}
 function bucket(i){const b=B[i];panel('B'+pad(i+1)+' · '+b[0],'<p><b>'+h(b[1])+'</b></p><p>'+h(b[3])+'</p><h3>Contributing methods</h3><div class="flow">'+M.map((m,j)=>m.b.includes(i)?button('m:'+j,m.title):'').join('')+'</div><h3>Primary design implications</h3>'+primary[i].map(j=>'<p>'+button('d:'+j,'DI'+pad(j+1)+' · '+D[j][0])+'</p>').join(''))}
-function implication(i){const d=D[i];panel('DI'+pad(i+1)+' · '+d[0],'<p>'+h(d[2])+'</p><h3>Contributing buckets</h3>'+chips(d[1])+'<h3>Prospective interaction sketches</h3>'+F.map((f,j)=>f.di.includes(i)?link('book/'+j,f.title,'indexlink'):'').join('')+note('Design implication and feature are analytical/prospective responses; they are not direct measures of effectiveness.'))}
+function implication(i){const d=D[i];panel('DI'+pad(i+1)+' · '+d[0],'<p>'+h(d[2])+'</p><h3>Contributing buckets</h3>'+chips(d[1])+'<h3>Prospective interaction sketches</h3>'+F.map((f,j)=>f.di.includes(i)?link('book/'+j,f.title,'indexlink'):'').join(''))}
 function content(i){if(i===0)return title();if(i===1)return problem();if(i===2)return goals();if(i===3)return bucketPage(false);if(i>=4&&i<=7)return method(i-4);if(i===8)return bucketPage(true);if(i===9)return mapping();if(i===10)return decisions();return flip(i-11)}
 function render(focus=false){$('#screen').innerHTML='<section class="slide">'+content(idx)+'</section>';$('#foot').innerHTML='<div class="meter" style="width:'+100*(idx+1)/pages.length+'%"></div><span class="pos">'+pad(idx+1)+' / '+pad(pages.length)+'</span><span class="sectionname">'+h(idx>=11?'Design flipbook':idx>=9?'Design translation':idx>=3?'Research':'Problem space')+'</span><span class="push"></span>'+(idx?link(pages[idx-1][0],'← Back'): '<span></span>')+(idx<pages.length-1?link(pages[idx+1][0], 'Next →','btn primary next'):link('title','Restart ↺','btn'));$('#announce').textContent=pages[idx][1];if(focus)$('#screen').focus({preventScroll:true})}
 function navigate(){const id=location.hash.slice(1)||'title';let n=pages.findIndex(p=>p[0]===id);if(n<0)n=0;idx=n;data=empty();if($('dialog').open)$('dialog').close();render(true);window.scrollTo(0,0)}
@@ -353,5 +423,234 @@ document.addEventListener('input',e=>{if(e.target.dataset.range==='scale'){data.
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('svg [data-act]')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}));return}if(e.target.matches('input,textarea,select')||$('dialog').open)return;const k=e.key.toLowerCase();if(k==='i'){e.preventDefault();indexPanel()}else if(k==='f'){e.preventDefault();document.querySelector('[data-do=full]').click()}else if(['arrowleft','arrowright','pageup','pagedown','home','end'].includes(k)){e.preventDefault();let n=k==='home'?0:k==='end'?pages.length-1:idx+(['arrowleft','pageup'].includes(k)?-1:1);if(pages[n])location.hash=pages[n][0]}});
 $('dialog').addEventListener('click',e=>{if(e.target===e.currentTarget)e.currentTarget.close();else if(e.target.closest('a[href^="#"]'))e.currentTarget.close()});
 window.addEventListener('hashchange',navigate);
+(function installUX(){
+  // New diagram layer: one coordinate system, ink-only visual grammar and native controls.
+  const W=720,H=400;
+  const line=(x1,y1,x2,y2,extra='')=>path(`M${x1} ${y1} L${x2} ${y2}`,extra);
+  const label=(x,y,t,anchor='start')=>txt(x,y,t,12,anchor,700);
+  const small=(x,y,t,anchor='start')=>txt(x,y,t,12,anchor);
+  const big=(x,y,t,anchor='start')=>txt(x,y,t,19,anchor,700);
+  const dash='stroke="#888" stroke-dasharray="5 4"';
+  const arrow=(x1,y1,x2,y2)=>{const a=Math.atan2(y2-y1,x2-x1);return line(x1,y1,x2,y2)+path(`M${x2-9*Math.cos(a-.5)} ${y2-9*Math.sin(a-.5)} L${x2} ${y2} L${x2-9*Math.cos(a+.5)} ${y2-9*Math.sin(a+.5)}`)};
+  const box=(x,y,w,ht,title,sub,active=false)=>rect(x,y,w,ht,active?'#dedede':'white')+label(x+12,y+20,title)+small(x+12,y+39,sub);
+  const frame=(x,y,w,ht,title)=>rect(x,y,w,ht,'white')+rect(x,y,w,30,'#e8e8e8')+label(x+12,y+20,title);
+  const mark=(x,y,t,active=false)=>circ(x,y,15,active?'#222':'white')+`<text x="${x}" y="${y+4}" text-anchor="middle" font-size="12" font-weight="bold" stroke="none" fill="${active?'white':'#222'}">${h(t)}</text>`;
+  const hot=(key,caption,body)=>`<g class="hot" role="button" tabindex="0" aria-label="${h(caption)}" data-viz="${h(key)}">${body}</g>`;
+  const grid=(x,y,w,ht,n=8)=>Array.from({length:n-1},(_,i)=>line(x+(i+1)*w/n,y,x+(i+1)*w/n,y+ht,'stroke="#e1e1e1"')+line(x,y+(i+1)*ht/n,x+w,y+(i+1)*ht/n,'stroke="#e1e1e1"')).join('');
+  const artwork=(x,y,r=35,kind=0,phase=0,mat=0,yaw=0)=>{
+    const tone=['#ddd','#fff','#b5b5b5'][mat%3];
+    const a=yaw*Math.PI/180, c=Math.cos(a),sn=Math.sin(a), project=(u,v,z)=>[x+(u*c-z*sn)*.88+(u*sn+z*c)*.44,y+v+(u*sn+z*c)*.24];
+    const polygon=(pts,fill)=>`<polygon points="${pts.map(p=>project(...p).map(n=>n.toFixed(1)).join(',')).join(' ')}" fill="${fill}"/>`;
+    if(kind===1)return `<g transform="translate(${x} ${y}) rotate(${phase*30+yaw*.35})"><ellipse rx="${r*.74}" ry="${r}" stroke="#222" stroke-width="${Math.max(4,r*.18)}" fill="white"/><ellipse rx="${r*.37}" ry="${r*.67}" stroke="#777" stroke-width="2" fill="none"/><path d="M${-r*.7} 0 H${r*.7}" stroke="#222" stroke-width="3"/></g>`;
+    if(kind===2)return `<g transform="translate(${x} ${y}) rotate(${phase*20+yaw*.3})">${[0,1,2].map(i=>`<rect x="${-r*.52+i*r*.3}" y="${-r+i*r*.22}" width="${r*.63}" height="${r*1.65}" rx="2" fill="${['white','#aaa','#333'][i]}" stroke="#222"/>`).join('')}</g>`;
+    const q=r*.68, v=r*(.85+phase*.17);
+    const p=[[-q,-v,-q],[q,-v,-q],[q,-v,q],[-q,-v,q],[-q,v,-q],[q,v,-q],[q,v,q],[-q,v,q]];
+    const faces=[[0,1,2,3],[0,1,5,4],[1,2,6,5],[2,3,7,6],[3,0,4,7]];
+    const depth=i=>{const a=faces[i].map(j=>p[j]);return a.reduce((s,k)=>s+k[0]*sn+k[2]*c,0)/a.length};
+    const side=[1,2,3,4].sort((i,j)=>depth(i)-depth(j));
+    return `<g>${side.map(i=>polygon(faces[i].map(j=>p[j]),i%2?'#444':'#aaa')).join('')}${polygon(faces[0].map(j=>p[j]),tone)}${mat===1?circ(x,y-r*.5,r*.22,'white','stroke="#777" stroke-dasharray="2 2"'):''}${mat===2?line(x-r*.5,y-r*.2,x+r*.5,y+r*.2,'stroke="white" stroke-dasharray="5 3"'):''}</g>`;
+  };
+  const plan=(x,y,w,ht,caption='')=>rect(x,y,w,ht,'white')+grid(x,y,w,ht)+path(`M${x} ${y+ht*.62} V${y} H${x+w} V${y+ht} H${x+w*.55} M${x+w*.32} ${y+ht} H${x} V${y+ht*.83}`,'stroke-width="5"')+(caption?label(x+10,y+19,caption):'');
+  const perspective=(x,y,w,ht,objects='',options={})=>{
+    const vx=x+w*.5,vy=y+ht*.32,base=y+ht-12;
+    return `<g><rect x="${x}" y="${y}" width="${w}" height="${ht}" fill="#f9f9f9" stroke="#aaa"/>`+
+      path(`M${x} ${y+ht*.76} L${vx} ${vy} L${x+w} ${y+ht*.76} V${y+ht} H${x}Z`,'fill="#eee" stroke="#aaa"')+
+      line(x,y,vx,vy,'stroke="#aaa"')+line(x+w,y,vx,vy,'stroke="#aaa"')+
+      [0,1,2,3].map(i=>line(x+w*i/3,base,vx,vy,'stroke="#bbb"')).join('')+
+      [0,1,2].map(i=>line(x+(w*.08+i*w*.10),base-ht*.12*(i+1),x+w-(w*.08+i*w*.10),base-ht*.12*(i+1),'stroke="#bbb"')).join('')+
+      rect(x+w*.12,y+ht*.24,w*.14,ht*.48,'white')+rect(x+w*.7,y+ht*.22,w*.18,ht*.24,'#dedede')+objects+
+      (options.wall?rect(x+w*.41,y+ht*.2,w*.2,ht*.65,'#c5c5c5','stroke="#555"'):'')+'</g>';
+  };
+  const screenPhone=(x,y,w,ht,title,art,sub)=>rect(x,y,w,ht,'#292929')+rect(x+6,y+10,w-12,ht-20,'white')+label(x+w/2,y-10,title,'middle')+art+small(x+w/2,y+ht+18,sub,'middle')+line(x+w*.37,y+ht-5,x+w*.63,y+ht-5,'stroke="white" stroke-width="2"');
+  const btn=(key,t,active=false,disabled=false)=>`<button data-viz="${h(key)}" ${active?'aria-pressed="true"':''} ${disabled?'disabled':''}>${h(t)}</button>`;
+  const range=(key,t,min,max,step,value,suffix='')=>`<label class="rangebox"><span>${h(t)}</span><input type="range" data-vrange="${key}" min="${min}" max="${max}" step="${step}" value="${value}" aria-label="${h(t)}"><output data-out="${key}">${h(value+suffix)}</output></label>`;
+  const controls=(arr,kind)=>arr.join('')+btn('reset','Reset');
+  const state=()=>({compare:1,goal:0,depth:70,occ:true,walk:0,pin:0,joined:false,qr:false,angle:0,t:0,active:false,route:0,method:0,aligned:false,mode:0,obj:0,used:[false,false],scale:1,yaw:0,mat:0,clip:false,saved:false,view:0,x:50,published:false,committedX:35,committedYaw:0,sent:false,inbox:false,hidden:false,enabled:true,message:'I loved finding this here.',collected:false,stage:0,photo:false,layers:[true,false,false],artist:0,regionX:25,done:false,ended:false});
+  empty=state;
+  let animToken=0;
+  const ids=['place','discover','shared','entry','learn','asset','studio','feedback','collect','layers','govern'];
+  const hints={
+    place:'Move the work through the room; compare its physical position with the visitor’s view.',
+    discover:'Walk along the route, select a location, and decide whether to enter.',
+    shared:'Change a visitor’s viewpoint, trigger a shared reaction, or scrub its timeline.',
+    entry:'Select an entry route, establish alignment, then choose how to view.',
+    learn:'Tap either sculpture to discover a consistent interaction cue.',
+    asset:'Set the asset’s scale, orientation, material and animation before saving.',
+    studio:'Move a draft in either authoring view, then publish it to both.',
+    feedback:'Send a response, open the artist inbox, and manage feedback.',
+    collect:'Collect an encounter, open the Sticker Book, and display the work locally.',
+    layers:'Select exhibitions independently; compare what different visitors choose.',
+    govern:'Switch creators, move the placement, and test the assigned boundary.'
+  };
+  function draw(kind,s){
+    let a='',c=[],status='';
+    if(kind==='problem'){
+      const shared=s.compare===1,discover=s.compare===2;
+      a=label(24,25,'WHERE DIGITAL WORK IS EXPERIENCED')+hot('compare:0','Personal screen',rect(24,42,208,54,(!shared&&!discover)?'#ddd':'white','class="hit"')+big(37,66,'Personal screen')+small(37,85,'Individual attention'))+
+      hot('compare:1','Shared place',rect(256,42,208,54,shared?'#ddd':'white','class="hit"')+big(269,66,'Shared place')+small(269,85,'Common attention'))+
+      hot('compare:2','Discovery',rect(488,42,208,54,discover?'#ddd':'white','class="hit"')+big(501,66,'Discovery')+small(501,85,'Unexpected encounters'));
+      if(shared){
+        a+=plan(26,119,668,255)+artwork(360,238,43,1)+person(176,247,1.25)+person(544,247,1.25)+line(176,197,322,230,dash)+line(544,197,398,230,dash)+circ(360,238,78,'none',dash)+label(176,315,'Visitor A','middle')+label(544,315,'Visitor B','middle')+label(360,347,'ONE WORK · ONE PLACE · TWO VIEWS','middle');
+        status='Shared attention can support conversation and a common experience without separating people from the physical setting.';
+      }else if(discover){
+        a+=rect(26,119,668,255,'#eee')+path('M50 300 Q180 135 290 280 T660 168','stroke="white" stroke-width="45"')+path('M50 300 Q180 135 290 280 T660 168',dash)+person(131,264,.9)+person(465,236,.9)+mark(290,280,'1',true)+mark(660,168,'2')+rect(312,132,122,78,'white')+label(324,155,'Invitation')+small(324,177,'Artwork nearby')+arrow(375,210,310,263)+label(360,354,'MOVEMENT → AWARENESS → ENCOUNTER','middle');
+        status='A place can become an invitation to explore. Discovery must be legible before a person commits to participation.';
+      }else{
+        a+=frame(26,119,322,255,'PERSON A')+frame(372,119,322,255,'PERSON B')+person(90,260,1.25)+person(436,260,1.25)+screenPhone(150,165,132,143,'',artwork(216,236,32,1),'')+screenPhone(496,165,132,143,'',artwork(562,236,32,1),'')+label(187,348,'Separate context','middle')+label(533,348,'Separate context','middle');
+        status='Digital work can be seen independently, but its spatial setting and the social relationship are not necessarily shared.';
+      }
+      c=[btn('compare:0','Personal screen',s.compare===0),btn('compare:1','Shared place',shared),btn('compare:2','Discovery',discover)];
+    }else if(kind==='goals'){
+      const pts=[[360,87],[175,205],[545,205]];
+      a=label(24,24,'EXPERIENTIAL GOALS')+path('M360 87 L175 205 H545 Z','fill="#f1f1f1" stroke="#999"')+
+      pts.map(([x,y],i)=>hot('goal:'+i,G[i][0],circ(x,y,47,s.goal===i?'#222':'white','class="hit"')+`<text x="${x}" y="${y+5}" fill="${s.goal===i?'white':'#222'}" font-size="15" font-weight="bold" text-anchor="middle" stroke="none">${['People','Wonder','Place'][i]}</text>`)).join('')+
+      circ(360,170,32,'white')+txt(360,175,'Wander',13,'middle',700)+label(24,277,'ENABLING GOALS')+
+      [0,1,2].map(i=>hot('goal:'+(i+3),G[i+3][0],rect(24+i*226,292,220,72,s.goal===i+3?'#222':'white','class="hit"')+`<text x="${134+i*226}" y="323" font-size="15" font-weight="bold" text-anchor="middle" fill="${s.goal===i+3?'white':'#222'}" stroke="none">${['Participation','Authoring','Agency & trust'][i]}</text>`+`<text x="${134+i*226}" y="344" font-size="11" text-anchor="middle" fill="${s.goal===i+3?'white':'#555'}" stroke="none">${['Accessible entry','Low floor, high ceiling','Voluntary control'][i]}</text>`)).join('');
+      status=G[s.goal][0]+': '+G[s.goal][1];
+      c=[];
+    }else if(kind==='place'){
+      const yy=325-s.depth*2.25, blocked=s.depth>53&&s.occ, size=37-(s.depth*.15);
+      a=frame(18,18,336,364,'FLOOR PLAN · WORLD POSITION')+plan(35,65,302,295)+line(35,207,207,207,'stroke="#444" stroke-width="14"')+rect(207,201,130,12,'white','stroke="none"')+small(47,194,'Physical partition')+
+      person(151,334,.65)+line(151,307,151,yy,dash)+circ(151,yy,13,'#ddd')+artwork(151,yy,17,0,0,0,25)+label(170,yy-17,'Artwork')+small(175,344,'Visitor')+
+      frame(372,18,330,364,'VISITOR VIEW · SAME ROOM')+
+      perspective(388,64,298,274,artwork(537,207,size*1.6,0,0,0,25),{wall:blocked})+
+      (s.occ?small(537,357,blocked?'Hidden behind physical structure':'Visible in front of physical structure','middle'):small(537,357,'No static depth: work draws through wall','middle'));
+      if(!s.occ)a+=rect(510,119,53,174,'none',dash);
+      c=[range('depth','Artwork depth',8,95,1,s.depth,'%'),btn('occ','Physical occlusion',s.occ)];
+      status=blocked?'The object remains in its physical position. The partition correctly obscures it from this viewpoint.':s.occ?'The artwork is in front of the partition and is visible.':'Without physical occlusion, a digital work can appear through a real obstruction.';
+    }else if(kind==='discover'){
+      const pts=[[154,106],[357,206],[578,105]], names=['Gallery','Courtyard','Library'], desc=['Student sculptures','Outdoor digital trail','Architectural works'];
+      const wx=60+s.walk*5.8,wy=205+Math.sin(s.walk*.062)*55;
+      a=frame(18,18,684,364,'DISCOVER NEARBY EXPERIENCES')+rect(32,59,656,225,'#f2f2f2')+path('M32 125 H688 M110 59 L190 284 M480 59 L415 284 M32 244 L688 158','stroke="#ccc" stroke-width="27"')+path('M32 125 H688 M110 59 L190 284 M480 59 L415 284 M32 244 L688 158','stroke="white" stroke-width="19"')+
+      path('M60 205 Q200 265 350 205 T640 201',dash)+circ(wx,wy,33,'#ddd','stroke="#aaa"')+circ(wx,wy,8,'#222')+small(wx,wy+25,'You','middle')+
+      pts.map(([x,y],i)=>hot('pin:'+i,names[i],circ(x,y,21,s.pin===i?'#222':'white','class="hit"')+`<text x="${x}" y="${y+5}" fill="${s.pin===i?'white':'#222'}" stroke="none" text-anchor="middle" font-size="14">${i+1}</text>`+label(x,y-27,names[i],'middle'))).join('')+
+      rect(32,296,656,68,'white')+artwork(72,330,21,s.pin)+big(110,321,s.qr?'QR link · '+names[s.pin]:names[s.pin])+small(110,344,desc[s.pin])+
+      rect(537,311,132,38,s.joined?'#ddd':'#222')+`<text x="603" y="335" fill="${s.joined?'#222':'white'}" font-size="13" text-anchor="middle" stroke="none">${s.joined?'Selected':'Explore →'}</text>`;
+      c=[range('walk','Walk through campus',0,100,1,s.walk,'%'),...names.map((n,i)=>btn('pin:'+i,n,s.pin===i)),btn('qr','QR invitation',s.qr),btn('join',s.joined?'Leave preview':'Explore',s.joined)];
+      status=s.joined?'Experience selected. Precise alignment happens next, independently of discovery.':s.qr?'A physical invitation can open this experience directly.':'Choose a nearby experience or encounter an invitation while wandering.';
+    }else if(kind==='shared'){
+      const phase=s.t/100, react=s.active?Math.sin(Math.PI*phase):0, ang=s.angle*Math.PI/180,bx=360+110*Math.cos(ang),by=90+53*Math.sin(ang);
+      a=plan(229,19,262,142,'COMMON PHYSICAL FRAME')+artwork(360,97,23,1,react)+circ(270,131,8,'#222')+circ(bx,by,8,'white')+line(270,131,360,97,dash)+line(bx,by,360,97,dash)+label(270,151,'A','middle')+label(bx,by-13,'B','middle')+
+      screenPhone(36,51,174,241,'VISITOR A',perspective(48,78,150,183,artwork(123,172-react*18,38+react*10,1,react,0,0)),'Independent view')+
+      screenPhone(510,51,174,241,'VISITOR B',perspective(522,78,150,183,artwork(597+(s.angle-90)*.25,172-react*18,38+react*10,1,react,0,s.angle)),'Independent view')+
+      label(360,184,'SHARED ANIMATION CLOCK','middle')+rect(236,195,248,88,'white')+
+      path('M244 245 Q259 222 274 245 T304 245 T334 245 T364 245 T394 245 T424 245 T454 245 T476 245','stroke="#999" stroke-dasharray="4 3"')+
+      rect(291,206,138,54,s.active?'#ddd':'none','stroke="#777"')+small(360,221,'One-shot','middle')+path('M291 245 Q325 205 359 245 T429 245','stroke="#222" stroke-width="2.5"')+
+      line(244+s.t*2.32,202,244+s.t*2.32,271,'stroke="#222" stroke-width="2"')+small(244,279,'Idle')+small(476,279,'Crossfade','end')+
+      box(229,299,262,72,s.active?'SHARED REACTION':'SHARED IDLE',s.active?'Both views use one timeline':'One work, two independent poses',true);
+      c=[range('angle','Visitor B viewpoint',0,180,1,s.angle,'°'),range('t','Shared timeline',0,100,1,s.t,'%'),btn('react','Trigger shared reaction',s.active),btn('idle','Return to idle')];
+      status=s.active?'Both devices evaluate the same one-shot phase, then crossfade back to the shared idle clock.':'People remain physically present. Only the artwork state is synchronized.';
+    }else if(kind==='entry'){
+      a=label(20,26,'ENTRY ROUTE')+hot('route:0','Map',box(20,39,210,63,'01 · Nearby map','Choose a location',s.route===0))+hot('route:1','QR link',box(20,113,210,63,'01 · QR link','Open a specific experience',s.route===1))+
+      arrow(230,s.route===0?71:145,267,107)+box(267,76,195,63,'02 · Align',s.aligned?(s.method?'Marker pose':'VPS pose'):'Select localization',s.aligned)+arrow(462,107,490,107)+box(490,76,210,63,'03 · Experience',s.aligned?'Ready to enter':'Waiting for alignment',s.aligned)+
+      label(20,216,'VIEWING MODE')+[0,1,2].map(i=>hot('mode:'+i,['Handheld','Immersive phone','Future headset'][i],rect(20+i*228,230,214,145,s.mode===i?'#ddd':'white','class="hit"')+(i===0?screenPhone(100+i*228,245,55,88,'',artwork(127+i*228,289,14,1),''):i===1?rect(62+i*228,266,130,65,'white')+circ(98+i*228,299,20)+circ(156+i*228,299,20):rect(64+i*228,265,126,60,'#444')+rect(75+i*228,275,104,34,'#eee'))+label(127+i*228,353,['Handheld','Immersive phone','Future headset'][i],'middle'))).join('');
+      c=[btn('route:0','Map',s.route===0),btn('route:1','QR link',s.route===1),btn('align:0','Visual localization',s.aligned&&s.method===0),btn('align:1','Marker fallback',s.aligned&&s.method===1),...['Handheld','Immersive phone','Future headset'].map((t,i)=>btn('mode:'+i,t,s.mode===i))];
+      status=!s.aligned?'Choose an experience, then independently align to the place. The physical marker is optional.':s.mode===0?'Phone-first entry: the same experience is now available in handheld AR.':'The same placement and interaction model supports alternate viewing modes.';
+    }else if(kind==='learn'){
+      a=label(20,24,'ONE INTERACTION LANGUAGE · DIFFERENT ARTISTIC RESPONSES')+
+      [0,1].map(i=>{const x=20+i*344,sel=s.used[i];return hot('learn:'+i,'Interact with artwork '+(i+1),rect(x,42,336,333,'white','class="hit"')+label(x+16,67,['KINETIC SCULPTURE','LIGHT INSTALLATION'][i])+perspective(x+13,82,310,212,artwork(x+168,178-(sel?15:0),sel?55:45,i+1,sel?1:0,sel?1:0,sel?35:0))+
+      circ(x+168,179,66,'none','stroke="#777" stroke-dasharray="5 4"')+mark(x+168,248,'+',sel)+rect(x+55,308,226,39,sel?'#ddd':'#222')+`<text x="${x+168}" y="332" stroke="none" text-anchor="middle" font-size="14" fill="${sel?'#222':'white'}">${sel?'Response activated':'Tap to interact'}</text>`);}).join('');
+      c=[btn('learn:0','Interact with sculpture',s.used[0]),btn('learn:1','Interact with light',s.used[1])];
+      status=s.used.every(Boolean)?'Both artworks use the same discoverable action, but each has its own authored response.':s.used.some(Boolean)?'You learned the interaction cue. Try the other work without learning a new control.':'The same visible cue invites interaction with either artwork.';
+    }else if(kind==='asset'){
+      a=frame(18,18,684,364,'ASSET STUDIO · sculpture.glb')+rect(32,62,424,239,'#f8f8f8')+grid(32,62,424,239,9)+line(45,274,440,274,'stroke="#777"')+person(92,239,.8)+small(92,292,'Human scale','middle')+artwork(265,179,52*s.scale,0,s.clip?1:0,s.mat,s.yaw)+line(265,179,345,179,'stroke-width="2.5"')+line(265,179,265,87,'stroke-width="2.5"')+small(350,183,'X')+small(270,82,'Y')+
+      rect(470,62,218,239,'white')+label(483,84,'CONFIGURATION')+small(483,111,'Scale')+big(675,112,s.scale.toFixed(1)+'×','end')+line(483,124,675,124,'stroke="#ccc"')+small(483,146,'Orientation')+big(675,147,s.yaw+'°','end')+line(483,158,675,158,'stroke="#ccc"')+small(483,180,'Material')+label(675,180,['PBR','Emissive','Cutout'][s.mat],'end')+line(483,192,675,192,'stroke="#ccc"')+small(483,215,'Animation')+label(675,215,s.clip?'One-shot':'Idle','end')+rect(483,245,192,36,s.saved?'#ddd':'#222')+`<text x="579" y="268" fill="${s.saved?'#222':'white'}" font-size="13" font-weight="bold" stroke="none" text-anchor="middle">${s.saved?'Calibration saved':'Save calibration'}</text>`+
+      box(32,316,204,51,'SOURCE','Immutable GLB')+arrow(236,340,260,340)+box(260,316,204,51,'CONFIGURATION',s.saved?'Saved metadata':'Draft metadata',s.saved)+arrow(464,340,488,340)+box(488,316,200,51,'INSTANCES','Independent placements');
+      c=[range('scale','Scale',.5,1.7,.1,s.scale,'×'),range('yaw','Orientation',0,360,15,s.yaw,'°'),...['PBR','Emissive','Cutout'].map((t,i)=>btn('mat:'+i,t,s.mat===i)),btn('clip','Preview one-shot',s.clip),btn('save',s.saved?'Saved':'Save calibration',s.saved)];
+      status=s.saved?'Configuration saved independently of source geometry. The asset is ready for reusable placement.':'Calibrate against human scale and verify materials and animation before placing the asset.';
+    }else if(kind==='studio'){
+      const x1=64+s.x*2.05, px=443+s.x*1.9,cx=443+s.committedX*1.9;
+      a=frame(18,18,334,282,'SPATIAL STUDIO · REMOTE')+plan(31,61,308,222)+artwork(x1,169,32,0,0,0,s.yaw)+line(x1-41,169,x1+41,169,'stroke-width="2.5"')+line(x1,127,x1,210,'stroke-width="2.5"')+small(42,270,s.published?'Published placement':'Draft placement')+
+      frame(368,18,334,282,'IN-SITU AR · SAME ZONE')+perspective(381,61,308,222,artwork(px,177,32,0,0,0,s.yaw))+small(393,270,s.published?'Published placement':'Draft preview')+
+      rect(18,313,684,70,'white')+label(31,335,'SHARED PLACEMENT RECORD')+small(31,359,'X '+(s.committedX/10).toFixed(1)+' m  ·  yaw '+s.committedYaw+'°')+artwork(cx,347,16,0,0,0,s.committedYaw)+rect(542,326,145,42,s.published?'#ddd':'#222')+`<text x="614" y="352" fill="${s.published?'#222':'white'}" stroke="none" font-size="13" text-anchor="middle">${s.published?'Published':'Publish draft'}</text>`;
+      c=[range('x','Placement X',0,100,1,s.x,'%'),range('yaw','Rotation',0,360,15,s.yaw,'°'),btn('publish','Publish placement',s.published)];
+      status=s.published?'One committed placement is now shared across remote and native authoring.':'Both workflows edit the same type of placement. The committed record stays unchanged until publication.';
+    }else if(kind==='feedback'){
+      a=frame(18,18,334,364,'VISITOR · ENCOUNTER')+artwork(185,121,42,1)+label(185,182,'Sculpture · Artist A','middle')+rect(32,200,306,100,'white')+small(45,222,s.enabled?'Leave a response':'Comments are disabled')+small(45,249,s.enabled?s.message.slice(0,35):'The artist controls participation.')+small(45,272,s.enabled?s.message.slice(35,70):'')+rect(32,317,306,40,s.enabled?'#222':'#ddd')+`<text x="185" y="343" fill="${s.enabled?'white':'#555'}" stroke="none" font-size="14" text-anchor="middle">${s.sent?'Response sent':'Send feedback'}</text>`+
+      frame(368,18,334,364,'ARTIST · FEEDBACK INBOX')+label(383,78,'SCULPTURE')+small(383,103,s.enabled?'Comments enabled':'Comments disabled')+
+      rect(383,123,304,140,'white')+small(397,147,s.sent?(s.hidden?'Hidden response':'New visitor response'):'No responses yet')+
+      (s.sent&&!s.hidden?small(397,178,s.message.slice(0,36))+small(397,200,s.message.slice(36,72)):small(397,178,s.hidden?'Removed from normal view':'Responses appear here'))+small(397,239,'Encounter · Gallery')+
+      box(383,276,304,79,'CREATOR CONTROL','Hide / delete / disable comments',true)+arrow(352,174,368,174);
+      c=[`<input type="text" data-message maxlength="72" aria-label="Feedback message" value="${h(s.message)}" placeholder="Write a response">`,btn('send','Send feedback',s.sent,!s.enabled||!s.message.trim()),btn('hide',s.hidden?'Restore':'Hide response',s.hidden,!s.sent),btn('delete','Delete response',false,!s.sent),btn('comment',s.enabled?'Disable comments':'Enable comments',!s.enabled)];
+      status=!s.enabled?'The artist has disabled new comments.':s.hidden?'The artist hid this response.':s.sent?'The response goes to the creator inbox, not a public chat.':'Optional one-way feedback strengthens the relationship between visitor and artist.';
+    }else if(kind==='collect'){
+      a=label(20,25,'FROM SITUATED ENCOUNTER TO PERSONAL MEMORY')+
+      [0,1,2].map(i=>{const x=20+i*228,sel=s.stage===i;return hot('stage:'+i,['Encounter','Sticker Book','Private AR'][i],rect(x,42,214,282,sel?'#e5e5e5':'white','class="hit"')+label(x+107,65,['01 · ENCOUNTER','02 · STICKER BOOK','03 · PRIVATE AR'][i],'middle')+(i===0?perspective(x+12,80,190,178,artwork(x+107,168,40,1)):i===1?rect(x+30,86,154,150,'white')+(s.collected?artwork(x+107,159,36,1)+mark(x+165,102,'✓',true):small(x+107,160,'Empty collection','middle')):s.collected?perspective(x+12,80,190,178,artwork(x+107,171,35,1)):small(x+107,169,'Collect first','middle'))+label(x+107,281,s.collected||i===0?'Sculpture · Artist A':'—','middle')+small(x+107,304,['In the gallery','Creator attribution','Local-only display'][i],'middle'));}).join('')+
+      rect(20,337,670,43,'white')+label(33,363,s.photo?'PHOTO CAPTURED · YOUR MEMORY':s.collected?'COLLECTED · ARTIST A RETAINS AUTHORSHIP':'COLLECT THE ARTWORK TO CONTINUE');
+      c=[btn('collect',s.collected?'Collected':'Collect artwork',s.collected),btn('stage:1','Sticker Book',s.stage===1,!s.collected),btn('stage:2','Private AR',s.stage===2,!s.collected),btn('photo','Take photo',s.photo,!s.collected||s.stage!==2)];
+      status=s.photo?'The encounter becomes a personal memory, with creator attribution preserved.':s.collected?'Collection gives the visitor personal display rights, not permission to republish the artist’s work.':'Collect an opted-in work after encountering it in place.';
+    }else if(kind==='layers'){
+      const names=['Community','Student exhibit','Guided tour'];
+      a=frame(18,18,684,364,'ONE PHYSICAL LOCATION · MULTIPLE EXPERIENCES')+
+      plan(35,63,650,259)+small(48,87,'Gallery')+rect(282,77,155,55,'#eee')+small(359,109,'Physical architecture','middle')+
+      [0,1,2].map(i=>s.layers[i]?artwork(155+i*205,196,44,i)+mark(155+i*205,268,String(i+1),true)+label(155+i*205,298,names[i],'middle'):'').join('')+
+      [0,1,2].map(i=>hot('layer:'+i,names[i],rect(34+i*219,337,211,34,s.layers[i]?'#ddd':'white','class="hit"')+label(45+i*219,359,(s.layers[i]?'✓  ':'○  ')+names[i]))).join('');
+      c=[...names.map((t,i)=>btn('layer:'+i,t,s.layers[i])),btn('clear','Hide all')];
+      status=s.layers.some(Boolean)?'Visible: '+names.filter((_,i)=>s.layers[i]).join(', ')+'. Each layer is independently selectable.':'All digital layers are hidden; the physical location remains unchanged.';
+    }else if(kind==='govern'){
+      const px=42+s.regionX*6.36, valid=s.artist===0?s.regionX<=50:s.regionX>=50;
+      a=frame(18,18,684,364,'ORGANIZER · ALLOCATE EXHIBITION SPACE')+
+      rect(42,69,318,219,s.artist===0?'#e3e3e3':'white','stroke-dasharray="7 4"')+rect(360,69,318,219,s.artist===1?'#e3e3e3':'white','stroke-dasharray="7 4"')+grid(42,69,636,219,10)+label(56,94,'ARTIST A REGION')+label(374,94,'ARTIST B REGION')+line(360,69,360,288,'stroke-width="3"')+
+      (!s.ended?artwork(px,180,30,s.artist)+circ(px,180,5,valid?'#222':'white')+circ(px,180,43,'none',valid?'stroke="#333"':'stroke="#555" stroke-dasharray="3 3"')+small(px,240,valid?'Inside region':'Outside region','middle'):big(360,180,'Exhibition ended','middle'))+
+      box(42,305,310,61,'EDITING AS','Artist '+(s.artist?'B':'A'),true)+box(368,305,310,61,'PUBLICATION',s.ended?'Layer ended':s.done?'Placement committed':valid?'Allowed':'Blocked · outside region',valid&&!s.ended);
+      c=[btn('artist:0','Artist A',s.artist===0),btn('artist:1','Artist B',s.artist===1),range('regionX','Placement position',0,100,1,s.regionX,'%'),btn('commit','Publish',s.done,s.ended||!valid),btn('end',s.ended?'Exhibition ended':'End exhibition',s.ended,s.ended)];
+      status=s.ended?'The organizer ended this exhibition. Other layers are unaffected.':s.done?'Authorized placement committed.':valid?'The placement origin is within the assigned region.':'The creator cannot commit a placement outside their allocated region.';
+    }
+    return {body:svg(a,kind+' interactive illustration','0 0 '+W+' '+H),controls:c,status};
+  }
+  const currentKind=()=>idx===1?'problem':idx===2?'goals':ids[idx-11];
+  function component(kind){
+    const v=draw(kind,data);
+    return `<div class="viz" data-kind="${kind}"><div class="vizstage">${v.body}</div><div class="vizcontrols">${controls(v.controls,kind)}</div><p class="vizstatus" role="status">${h(v.status)}</p></div>`;
+  }
+  function refresh(full=true){
+    const el=document.querySelector('#screen .viz');if(!el)return;
+    const v=draw(el.dataset.kind,data);
+    el.querySelector('.vizstage').innerHTML=v.body;
+    el.querySelector('.vizstatus').textContent=v.status;
+    if(full)el.querySelector('.vizcontrols').innerHTML=controls(v.controls,el.dataset.kind);
+  }
+  problem=function(){return head('01 / Problem space','Digital work can be experienced together, in place.')+'<div class="problemgrid">'+component('problem')+'<div class="stack"><h2>What do we need to understand?</h2>'+['User expectations & friction','Organizational systems & co-presence','Spatial engagement & discovery','Governance & constraints'].map((t,i)=>'<div class="tile"><span class="code">RQ'+(i+1)+'</span><strong>'+h(t)+'</strong></div>').join('')+button('rq','Read research questions')+'</div></div>'};
+  goals=function(){return head('01 / Core & enabling goals','Three relationships. Three conditions for participation.')+'<div class="goalux">'+component('goals')+'<div class="goalgrid">'+G.map((g,i)=>'<div class="tile"><div class="label">'+(i<3?['People','Discovery','Place'][i]:'Enabling goal')+'</div><h2><button data-viz="goal:'+i+'" aria-pressed="'+(data.goal===i)+'">'+h(g[0])+'</button></h2>'+note(g[1])+'</div>').join('')+'</div></div>'};
+  flip=function(i){const f=F[i];return head('07 / Design interaction flipbook · '+pad(i+1)+' / '+pad(F.length),f.title)+'<div class="book2"><div class="stack"><p class="large">'+h(f.desc)+'</p><div class="rule"><div class="label">Design implications</div>'+f.di.map(d=>'<div class="tile"><span class="code">DI'+pad(d+1)+'</span><strong>'+h(D[d][0])+'</strong></div>').join('')+chips(f.di,'d')+'</div><div class="rule"><div class="label">Try it</div>'+note(hints[f.kind])+'</div></div><div class="leaf">'+component(f.kind)+'</div></div>'};
+  render=function(focus=false){
+    $('#screen').innerHTML='<section class="slide">'+content(idx)+'</section>';
+    $('#foot').innerHTML='<div class="meter" style="width:'+100*(idx+1)/pages.length+'%"></div><span class="pos">'+pad(idx+1)+' / '+pad(pages.length)+'</span><span class="sectionname">'+h(idx>=11?'Design flipbook':idx>=9?'Design translation':idx>=3?'Research':'Problem space')+'</span><span class="navslot">'+(idx?link(pages[idx-1][0],'← Back'):'<button disabled>← Back</button>')+'</span><span class="navslot">'+(idx<pages.length-1?link(pages[idx+1][0],'Next →','btn primary next'):link('title','Restart ↺','btn primary'))+'</span>';
+    $('#announce').textContent=pages[idx][1];if(focus){$('#screen').scrollTop=0;$('#screen').focus({preventScroll:true})}
+  };
+  function startReaction(){
+    animToken++;const token=animToken;data.t=0;data.active=true;refresh();
+    const start=performance.now();
+    function step(now){if(token!==animToken||currentKind()!=='shared'||!data.active)return;data.t=Math.min(100,Math.round((now-start)/32));refresh(false);const inp=document.querySelector('[data-vrange="t"]');if(inp){inp.value=data.t;const out=document.querySelector('[data-out="t"]');if(out)out.textContent=data.t+'%'}if(data.t<100)requestAnimationFrame(step);else{data.active=false;refresh();}}
+    requestAnimationFrame(step);
+  }
+  function dispatch(key){
+    let [k,v]=key.split(':'),n=+v,s=data;
+    if(k==='reset'){animToken++;data=state();refresh();if(currentKind()==='goals')document.querySelectorAll('.goalgrid [data-viz]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.viz==='goal:0'));return}
+    if(k==='react'){startReaction();return}
+    switch(k){
+      case'compare':s.compare=n;break;case'goal':s.goal=n;document.querySelectorAll('.goalgrid [data-viz]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.viz===key)));break;
+      case'occ':s.occ=!s.occ;break;case'pin':s.pin=n;s.qr=false;s.joined=false;break;case'qr':s.qr=!s.qr;s.joined=false;break;case'join':s.joined=!s.joined;break;
+      case'idle':animToken++;s.active=false;s.t=0;break;
+      case'route':s.route=n;s.aligned=false;break;case'align':s.method=n;s.aligned=true;break;case'mode':s.mode=n;break;
+      case'learn':s.used[n]=!s.used[n];break;case'mat':s.mat=n;s.saved=false;break;case'clip':s.clip=!s.clip;break;case'save':s.saved=true;break;
+      case'publish':s.published=true;s.committedX=s.x;s.committedYaw=s.yaw;break;
+      case'send':if(s.enabled&&s.message.trim()){s.sent=true;s.hidden=false}break;case'hide':if(s.sent)s.hidden=!s.hidden;break;case'delete':s.sent=false;s.hidden=false;break;case'comment':s.enabled=!s.enabled;break;
+      case'collect':s.collected=true;break;case'stage':if(n===0||s.collected)s.stage=n;break;case'photo':if(s.collected&&s.stage===2)s.photo=true;break;
+      case'layer':s.layers[n]=!s.layers[n];break;case'clear':s.layers=[false,false,false];break;
+      case'artist':s.artist=n;s.done=false;break;case'commit':if(!s.ended&&(s.artist===0?s.regionX<=50:s.regionX>=50))s.done=true;break;case'end':s.ended=true;s.done=false;break;
+    }
+    refresh();
+  }
+  document.addEventListener('click',e=>{const b=e.target.closest('[data-viz]');if(!b||b.disabled||!document.querySelector('#screen').contains(b))return;const key=b.dataset.viz;dispatch(key);if(!b.isConnected){const next=[...document.querySelectorAll('#screen [data-viz]')].find(x=>x.dataset.viz===key&&!x.disabled);next?.focus({preventScroll:true})}});
+  document.addEventListener('input',e=>{
+    const key=e.target.dataset.vrange;
+    if(key){if(key==='t'){animToken++;data.active=true}data[key]=+e.target.value;if(currentKind()==='asset')data.saved=false;if(currentKind()==='studio')data.published=false;if(currentKind()==='govern')data.done=false;refresh(false);const out=document.querySelector(`[data-out="${key}"]`);if(out)out.textContent=e.target.value+({angle:'°',yaw:'°',scale:'×'}[key]||'%');}
+    if(e.target.hasAttribute('data-message')){data.message=e.target.value;refresh(false);const send=document.querySelector('[data-viz="send"]');if(send)send.disabled=!data.enabled||!data.message.trim()}
+  });
+  document.addEventListener('change',e=>{if(e.target.dataset.vrange){const key=e.target.dataset.vrange;refresh();document.querySelector(`[data-vrange="${key}"]`)?.focus({preventScroll:true})}});
+  document.addEventListener('keydown',e=>{if(e.target.matches('svg [data-viz]')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.stopImmediatePropagation();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}},true);
+  window.addEventListener('hashchange',()=>{animToken++});
+})();
 navigate();
 })();</script></body></html>
