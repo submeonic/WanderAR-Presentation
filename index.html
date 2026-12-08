@@ -526,7 +526,11 @@ window.addEventListener('hashchange',navigate);
   const all=[];
   function cuboid(o){
     const q=o.size??.54,qz=o.depth??q,ht=o.h??q*2,base=o.y??.23,theta=(o.yaw??25)*Math.PI/180,c=Math.cos(theta),sn=Math.sin(theta),cx=o.x??0,cz=o.z??0;
-    const vs=[[-q,0,-qz],[q,0,-qz],[q,0,qz],[-q,0,qz],[-q,ht,-qz],[q,ht,-qz],[q,ht,qz],[-q,ht,qz]].map(([u,v,z])=>[cx+u*c-z*sn,base+v,cz+u*sn+z*c]);
+    const roll=(o.roll??0)*Math.PI/180,cr=Math.cos(roll),sr=Math.sin(roll);
+    const vs=[[-q,0,-qz],[q,0,-qz],[q,0,qz],[-q,0,qz],[-q,ht,-qz],[q,ht,-qz],[q,ht,qz],[-q,ht,qz]].map(([u,v,z])=>{
+      const v0=v-ht/2, rx=u*cr-v0*sr, ry=u*sr+v0*cr;
+      return [cx+rx*c-z*sn,base+ht/2+ry,cz+rx*sn+z*c];
+    });
     const palette=o.palette??['#5b5b5b','#aaa','#737373','#ddd','#fff','#888'];
     [[[0,1,5,4],0],[[1,2,6,5],1],[[2,3,7,6],2],[[3,0,4,7],3],[[4,5,6,7],4],[[0,3,2,1],5]].forEach(([ix,i])=>{
       const ps=ix.map(j=>vs[j]),normal=cross(sub(ps[1],ps[0]),sub(ps[2],ps[0]));
@@ -537,6 +541,18 @@ window.addEventListener('hashchange',navigate);
     if(o.kind==='tower'){
       cuboid({...o,size:(o.size??.5)*.52,depth:(o.size??.5)*.52,h:(o.h??1.15),yaw:o.yaw??20});
       cuboid({...o,x:(o.x??0)+(o.size??.5)*1.26+.06,z:(o.z??0)-.08,size:(o.size??.5)*.33,depth:(o.size??.5)*.33,h:(o.h??1.15)*.65,yaw:(o.yaw??20)+35,palette:['#999','#ddd','#555','#aaa','#fff','#777']});
+    }else if(o.kind==='fallingArch'){
+      // Three distinct world-space solids; use staged choreography rather than simulated physics.
+      const t=Math.max(0,Math.min(1,o.progress??0)), q=.64, ht=1.13, base=.07;
+      const ease=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v)};
+      const post=ease((t-.18)/.82), beam=ease(t/.84);
+      for(const sign of [-1,1]){
+        const roll=-sign*86*post, rad=roll*Math.PI/180;
+        const extent=Math.abs(Math.sin(rad))*q*.19+Math.abs(Math.cos(rad))*ht/2;
+        cuboid({x:sign*(q*.75+.69*post),z:.13*post,y:base+extent-ht/2,size:q*.19,depth:q*.3,h:ht,yaw:sign*12*post,roll});
+      }
+      const beamH=q*.38;
+      cuboid({x:0,z:-1.05*beam,y:base+(ht+.055)*(1-beam),size:q*.95,depth:q*.3,h:beamH,yaw:28*beam});
     }else if(o.kind==='lamp'){
       const cx=o.x??0,cz=o.z??0;
       cuboid({x:cx,z:cz,y:.02,size:.24,depth:.24,h:.52,yaw:0,palette:['#555','#777','#555','#999','#aaa','#555'],stroke:'#333'});
@@ -580,7 +596,7 @@ window.addEventListener('hashchange',navigate);
   const btn=(key,t,active=false,disabled=false)=>`<button data-viz="${h(key)}" ${active?'aria-pressed="true"':''} ${disabled?'disabled':''}>${h(t)}</button>`;
   const range=(key,t,min,max,step,value,suffix='')=>`<label class="rangebox"><span>${h(t)}</span><input type="range" data-vrange="${key}" min="${min}" max="${max}" step="${step}" value="${value}" aria-label="${h(t)}"><output data-out="${key}">${h(value+suffix)}</output></label>`;
   const controls=(arr,kind)=>arr.join('')+btn('reset','Reset');
-  const state=()=>({compare:0,goal:0,depth:70,occ:true,walk:0,pin:0,joined:false,qr:false,angle:0,orbit:65,t:0,active:false,route:0,method:0,aligned:false,mode:0,obj:0,used:[false,false],scale:1,yaw:0,mat:0,clip:false,saved:false,view:0,x:50,published:false,committedX:35,committedYaw:0,sent:false,inbox:false,hidden:false,enabled:true,message:'I loved finding this here.',sentMessage:'',collected:false,stage:0,photo:false,layers:[true,false,false],layersB:[false,true,false],viewer:0,artist:0,regionX:25,done:false,ended:false});
+  const state=()=>({compare:0,goal:0,depth:70,occ:true,walk:0,pin:0,joined:false,qr:false,angle:0,orbit:65,t:0,active:false,route:0,method:0,aligned:false,mode:0,obj:0,used:[false,false],archProgress:0,scale:1,yaw:0,mat:0,clip:false,saved:false,view:0,x:50,published:false,committedX:35,committedYaw:0,sent:false,inbox:false,hidden:false,enabled:true,message:'I loved finding this here.',sentMessage:'',collected:false,stage:0,photo:false,layers:[true,false,false],layersB:[false,true,false],viewer:0,artist:0,regionX:25,done:false,ended:false});
   empty=state;
   let animToken=0;
   const ids=['place','discover','shared','entry','learn','asset','studio','feedback','collect','layers','govern'];
@@ -675,15 +691,15 @@ window.addEventListener('hashchange',navigate);
       a=label(20,24,'ONE INTERACTION LANGUAGE · DIFFERENT ARTISTIC RESPONSES')+
       [0,1].map(i=>{
         const x=20+i*344,sel=s.used[i];
-        const scene=i?{lightScene:true,lightOn:sel,objects:[{kind:'lamp',lit:sel,pad:false}]}:{objects:[{kind:'tower',size:.56,y:sel?.46:.16,h:sel?1.55:1.1,yaw:sel?75:20}]};
+        const scene=i?{lightScene:true,lightOn:sel,objects:[{kind:'lamp',lit:sel,pad:false}]}:{radius:3.1,target:[0,.62,0],objects:[{kind:'fallingArch',progress:s.archProgress,pad:false}]};
         return hot('learn:'+i,'Interact with '+(i?'light installation':'kinetic sculpture'),rect(x,42,336,333,'white','class="hit"')+label(x+16,67,['KINETIC SCULPTURE','LIGHT INSTALLATION'][i])+
           sharedCamera(x+13,82,310,212,s.orbit+(i?35:0),0,scene)+
-          rect(x+23,91,105,23,'white')+small(x+31,107,i?(sel?'Light on':'Light off'):(sel?'Motion active':'At rest'))+
+          rect(x+23,91,105,23,'white')+small(x+31,107,i?(sel?'Light on':'Light off'):(s.archProgress>.999?'Disassembled':s.archProgress<.001?'Assembled':'In motion'))+
           mark(x+168,277,'+',sel)+rect(x+55,308,226,39,sel?'#ddd':'#222')+
-          `<text x="${x+168}" y="332" stroke="none" text-anchor="middle" font-size="14" fill="${sel?'#222':'white'}">${sel?(i?'Light activated':'Motion activated'):'Tap to interact'}</text>`);
+          `<text x="${x+168}" y="332" stroke="none" text-anchor="middle" font-size="14" fill="${sel?'#222':'white'}">${sel?(i?'Light activated':'Tap to reassemble'):'Tap to interact'}</text>`);
       }).join('');
       c=[range('orbit','Viewpoint',0,360,1,s.orbit,'°'),btn('learn:0','Interact with sculpture',s.used[0]),btn('learn:1','Interact with light',s.used[1])];
-      status=s.used.every(Boolean)?'The same action activates two distinct artistic behaviors: motion and a stationary light projection.':s.used[1]?'The light sculpture stays in place while its emissive surface and virtual floor pattern appear. Try the kinetic work next.':s.used[0]?'The kinetic sculpture changes shape and position. Try the same interaction with the light installation.':'Both works use the same interaction cue. Their responses are entirely different.';
+      status=s.used.every(Boolean)?'The same action activates two distinct artistic behaviors: motion and a stationary light projection.':s.used[1]?'The light sculpture stays in place while its emissive surface and virtual floor pattern appear. Try the kinetic work next.':s.used[0]?'The arch falls apart into three separate pieces. Tap again to reassemble it, or try the light installation.':'Both works use the same interaction cue. Their responses are entirely different.';
     }else if(kind==='asset'){
       a=frame(18,18,684,364,'ASSET STUDIO · sculpture.glb')+sharedCamera(32,62,424,239,s.orbit,0,{open:true,height:2.3,radius:4.6,target:[0,1,0],objects:[{size:.54*s.scale,y:s.clip?.55:.06,yaw:s.yaw+(s.clip?35:0),palette:s.mat===1?['#ddd','#eee','#ccc','#ddd','#fff','#aaa']:s.mat===2?['#999','#aaa','#777','#ddd','#eee','#999']:undefined},{x:1.35,z:.1,y:0,size:.18,depth:.18,h:1.7,yaw:0,pad:false,palette:['#ddd','#ccc','#bbb','#eee','#ddd','#ccc'],stroke:'#888'}]})+rect(40,70,113,23,'white')+small(47,86,'1.7 m reference')+
       rect(470,62,218,239,'white')+label(483,84,'CONFIGURATION')+small(483,111,'Scale')+big(675,112,s.scale.toFixed(1)+'×','end')+line(483,124,675,124,'stroke="#ccc"')+small(483,146,'Orientation')+big(675,147,s.yaw+'°','end')+line(483,158,675,158,'stroke="#ccc"')+small(483,180,'Material')+label(675,180,['PBR','Emissive','Cutout'][s.mat],'end')+line(483,192,675,192,'stroke="#ccc"')+small(483,215,'Animation')+label(675,215,s.clip?'One-shot':'Idle','end')+rect(483,245,192,36,s.saved?'#ddd':'#222')+`<text x="579" y="268" fill="${s.saved?'#222':'white'}" font-size="13" font-weight="bold" stroke="none" text-anchor="middle">${s.saved?'Calibration saved':'Save calibration'}</text>`+
@@ -757,6 +773,19 @@ window.addEventListener('hashchange',navigate);
     function step(now){if(token!==animToken||currentKind()!=='shared'||!data.active)return;data.t=Math.min(100,Math.round((now-start)/32));refresh(false);const inp=document.querySelector('[data-vrange="t"]');if(inp){inp.value=data.t;const out=document.querySelector('[data-out="t"]');if(out)out.textContent=data.t+'%'}if(data.t<100)requestAnimationFrame(step);else{data.active=false;refresh();}}
     requestAnimationFrame(step);
   }
+  function animateArch(target){
+    const token=++animToken, start=data.archProgress, duration=1150*Math.abs(target-start);
+    if(duration<1||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches){data.archProgress=target;return}
+    const started=performance.now();
+    function step(now){
+      if(token!==animToken||currentKind()!=='learn')return;
+      const f=Math.max(0,Math.min(1,(now-started)/duration));
+      data.archProgress=start+(target-start)*f;
+      refresh(false);
+      if(f<1)requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
   function dispatch(key){
     let [k,v]=key.split(':'),n=+v,s=data;
     if(k==='reset'){animToken++;data=state();refresh();if(currentKind()==='goals')document.querySelectorAll('.goalgroup [data-viz]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.viz==='goal:0'));return}
@@ -766,7 +795,7 @@ window.addEventListener('hashchange',navigate);
       case'occ':s.occ=!s.occ;break;case'pin':s.pin=n;s.qr=false;s.joined=false;break;case'qr':s.qr=!s.qr;s.joined=false;break;case'join':s.joined=!s.joined;break;
       case'idle':animToken++;s.active=false;s.t=0;break;
       case'route':s.route=n;s.aligned=false;break;case'align':s.method=n;s.aligned=true;break;case'mode':s.mode=n;break;
-      case'learn':s.used[n]=!s.used[n];break;case'mat':s.mat=n;s.saved=false;break;case'clip':s.clip=!s.clip;break;case'save':s.saved=true;break;
+      case'learn':s.used[n]=!s.used[n];if(n===0)animateArch(s.used[0]?1:0);break;case'mat':s.mat=n;s.saved=false;break;case'clip':s.clip=!s.clip;break;case'save':s.saved=true;break;
       case'publish':s.published=true;s.committedX=s.x;s.committedYaw=s.yaw;break;
       case'send':if(s.enabled&&s.message.trim()){s.sent=true;s.hidden=false;s.sentMessage=s.message}break;case'hide':if(s.sent)s.hidden=!s.hidden;break;case'delete':s.sent=false;s.hidden=false;s.sentMessage='';break;case'comment':s.enabled=!s.enabled;break;
       case'collect':s.collected=true;break;case'stage':if(n===0||s.collected)s.stage=n;break;case'photo':if(s.collected&&s.stage===2)s.photo=true;break;
