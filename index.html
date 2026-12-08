@@ -245,7 +245,7 @@ dialog h3{font-size:.9em}
 @media screen and (max-width:420px) {
  body>footer{grid-template-columns:4.5em minmax(0,1fr) 5.2em 6em!important}
  footer .sectionname{display:none!important}
- footer .pos{grid-column:1}footer .navslot:nth-last-child(2){grid-column:3}
+ footer .pos{grid-column:1;grid-row:1}footer .navslot:nth-last-child(2){grid-column:3;grid-row:1}footer .navslot:last-child{grid-column:4;grid-row:1}
  .goalux .goalgrid{grid-template-columns:1fr}
 }
 @media print{.vizstage{border:1px solid #999}.vizstage svg{display:block;width:100%;max-height:85mm}.vizcontrols{display:none!important}.vizstatus{font-size:10pt}.book2{grid-template-columns:1fr 1.4fr}.problemgrid,.goalux{display:grid;grid-template-columns:1.2fr .8fr;gap:1em}}
@@ -465,7 +465,7 @@ window.addEventListener('hashchange',navigate);
   const btn=(key,t,active=false,disabled=false)=>`<button data-viz="${h(key)}" ${active?'aria-pressed="true"':''} ${disabled?'disabled':''}>${h(t)}</button>`;
   const range=(key,t,min,max,step,value,suffix='')=>`<label class="rangebox"><span>${h(t)}</span><input type="range" data-vrange="${key}" min="${min}" max="${max}" step="${step}" value="${value}" aria-label="${h(t)}"><output data-out="${key}">${h(value+suffix)}</output></label>`;
   const controls=(arr,kind)=>arr.join('')+btn('reset','Reset');
-  const state=()=>({compare:1,goal:0,depth:70,occ:true,walk:0,pin:0,joined:false,qr:false,angle:0,t:0,active:false,route:0,method:0,aligned:false,mode:0,obj:0,used:[false,false],scale:1,yaw:0,mat:0,clip:false,saved:false,view:0,x:50,published:false,committedX:35,committedYaw:0,sent:false,inbox:false,hidden:false,enabled:true,message:'I loved finding this here.',collected:false,stage:0,photo:false,layers:[true,false,false],artist:0,regionX:25,done:false,ended:false});
+  const state=()=>({compare:1,goal:0,depth:70,occ:true,walk:0,pin:0,joined:false,qr:false,angle:0,t:0,active:false,route:0,method:0,aligned:false,mode:0,obj:0,used:[false,false],scale:1,yaw:0,mat:0,clip:false,saved:false,view:0,x:50,published:false,committedX:35,committedYaw:0,sent:false,inbox:false,hidden:false,enabled:true,message:'I loved finding this here.',sentMessage:'',collected:false,stage:0,photo:false,layers:[true,false,false],layersB:[false,true,false],viewer:0,artist:0,regionX:25,done:false,ended:false});
   empty=state;
   let animToken=0;
   const ids=['place','discover','shared','entry','learn','asset','studio','feedback','collect','layers','govern'];
@@ -509,11 +509,11 @@ window.addEventListener('hashchange',navigate);
       status=G[s.goal][0]+': '+G[s.goal][1];
       c=[];
     }else if(kind==='place'){
-      const yy=325-s.depth*2.25, blocked=s.depth>53&&s.occ, size=37-(s.depth*.15);
+      const yy=325-s.depth*2.25, blocked=s.depth>(325-207)/2.25&&s.occ, size=37-(s.depth*.15);
       a=frame(18,18,336,364,'FLOOR PLAN · WORLD POSITION')+plan(35,65,302,295)+line(35,207,207,207,'stroke="#444" stroke-width="14"')+rect(207,201,130,12,'white','stroke="none"')+small(47,194,'Physical partition')+
       person(151,334,.65)+line(151,307,151,yy,dash)+circ(151,yy,13,'#ddd')+artwork(151,yy,17,0,0,0,25)+label(170,yy-17,'Artwork')+small(175,344,'Visitor')+
       frame(372,18,330,364,'VISITOR VIEW · SAME ROOM')+
-      perspective(388,64,298,274,artwork(537,207,size*1.6,0,0,0,25),{wall:blocked})+
+      perspective(388,64,298,274,blocked?artwork(537,207,size*1.6,0,0,0,25):'',{wall:true})+(!blocked?artwork(537,207,size*1.6,0,0,0,25):'')+
       (s.occ?small(537,357,blocked?'Hidden behind physical structure':'Visible in front of physical structure','middle'):small(537,357,'No static depth: work draws through wall','middle'));
       if(!s.occ)a+=rect(510,119,53,174,'none',dash);
       c=[range('depth','Artwork depth',8,95,1,s.depth,'%'),btn('occ','Physical occlusion',s.occ)];
@@ -569,7 +569,7 @@ window.addEventListener('hashchange',navigate);
       a=frame(18,18,334,364,'VISITOR · ENCOUNTER')+artwork(185,121,42,1)+label(185,182,'Sculpture · Artist A','middle')+rect(32,200,306,100,'white')+small(45,222,s.enabled?'Leave a response':'Comments are disabled')+small(45,249,s.enabled?s.message.slice(0,35):'The artist controls participation.')+small(45,272,s.enabled?s.message.slice(35,70):'')+rect(32,317,306,40,s.enabled?'#222':'#ddd')+`<text x="185" y="343" fill="${s.enabled?'white':'#555'}" stroke="none" font-size="14" text-anchor="middle">${s.sent?'Response sent':'Send feedback'}</text>`+
       frame(368,18,334,364,'ARTIST · FEEDBACK INBOX')+label(383,78,'SCULPTURE')+small(383,103,s.enabled?'Comments enabled':'Comments disabled')+
       rect(383,123,304,140,'white')+small(397,147,s.sent?(s.hidden?'Hidden response':'New visitor response'):'No responses yet')+
-      (s.sent&&!s.hidden?small(397,178,s.message.slice(0,36))+small(397,200,s.message.slice(36,72)):small(397,178,s.hidden?'Removed from normal view':'Responses appear here'))+small(397,239,'Encounter · Gallery')+
+      (s.sent&&!s.hidden?small(397,178,s.sentMessage.slice(0,36))+small(397,200,s.sentMessage.slice(36,72)):small(397,178,s.hidden?'Removed from normal view':'Responses appear here'))+small(397,239,'Encounter · Gallery')+
       box(383,276,304,79,'CREATOR CONTROL','Hide / delete / disable comments',true)+arrow(352,174,368,174);
       c=[`<input type="text" data-message maxlength="72" aria-label="Feedback message" value="${h(s.message)}" placeholder="Write a response">`,btn('send','Send feedback',s.sent,!s.enabled||!s.message.trim()),btn('hide',s.hidden?'Restore':'Hide response',s.hidden,!s.sent),btn('delete','Delete response',false,!s.sent),btn('comment',s.enabled?'Disable comments':'Enable comments',!s.enabled)];
       status=!s.enabled?'The artist has disabled new comments.':s.hidden?'The artist hid this response.':s.sent?'The response goes to the creator inbox, not a public chat.':'Optional one-way feedback strengthens the relationship between visitor and artist.';
@@ -580,20 +580,20 @@ window.addEventListener('hashchange',navigate);
       c=[btn('collect',s.collected?'Collected':'Collect artwork',s.collected),btn('stage:1','Sticker Book',s.stage===1,!s.collected),btn('stage:2','Private AR',s.stage===2,!s.collected),btn('photo','Take photo',s.photo,!s.collected||s.stage!==2)];
       status=s.photo?'The encounter becomes a personal memory, with creator attribution preserved.':s.collected?'Collection gives the visitor personal display rights, not permission to republish the artist’s work.':'Collect an opted-in work after encountering it in place.';
     }else if(kind==='layers'){
-      const names=['Community','Student exhibit','Guided tour'];
+      const names=['Community','Student exhibit','Guided tour'];const chosen=s.viewer?s.layersB:s.layers;
       a=frame(18,18,684,364,'ONE PHYSICAL LOCATION · MULTIPLE EXPERIENCES')+
       plan(35,63,650,259)+small(48,87,'Gallery')+rect(282,77,155,55,'#eee')+small(359,109,'Physical architecture','middle')+
-      [0,1,2].map(i=>s.layers[i]?artwork(155+i*205,196,44,i)+mark(155+i*205,268,String(i+1),true)+label(155+i*205,298,names[i],'middle'):'').join('')+
-      [0,1,2].map(i=>hot('layer:'+i,names[i],rect(34+i*219,337,211,34,s.layers[i]?'#ddd':'white','class="hit"')+label(45+i*219,359,(s.layers[i]?'✓  ':'○  ')+names[i]))).join('');
-      c=[...names.map((t,i)=>btn('layer:'+i,t,s.layers[i])),btn('clear','Hide all')];
-      status=s.layers.some(Boolean)?'Visible: '+names.filter((_,i)=>s.layers[i]).join(', ')+'. Each layer is independently selectable.':'All digital layers are hidden; the physical location remains unchanged.';
+      [0,1,2].map(i=>chosen[i]?artwork(155+i*205,196,44,i)+mark(155+i*205,268,String(i+1),true)+label(155+i*205,298,names[i],'middle'):'').join('')+
+      [0,1,2].map(i=>hot('layer:'+i,names[i],rect(34+i*219,337,211,34,chosen[i]?'#ddd':'white','class="hit"')+label(45+i*219,359,(chosen[i]?'✓  ':'○  ')+names[i]))).join('');
+      c=[btn('viewer:0','Visitor A',s.viewer===0),btn('viewer:1','Visitor B',s.viewer===1),...names.map((t,i)=>btn('layer:'+i,t,chosen[i])),btn('clear','Hide all')];
+      status=chosen.some(Boolean)?'Visitor '+(s.viewer?'B':'A')+' sees: '+names.filter((_,i)=>chosen[i]).join(', ')+'. The other visitor keeps their own choices.':'All digital layers are hidden for this visitor; the physical location remains unchanged.';
     }else if(kind==='govern'){
       const px=42+s.regionX*6.36, valid=s.artist===0?s.regionX<=50:s.regionX>=50;
       a=frame(18,18,684,364,'ORGANIZER · ALLOCATE EXHIBITION SPACE')+
       rect(42,69,318,219,s.artist===0?'#e3e3e3':'white','stroke-dasharray="7 4"')+rect(360,69,318,219,s.artist===1?'#e3e3e3':'white','stroke-dasharray="7 4"')+grid(42,69,636,219,10)+label(56,94,'ARTIST A REGION')+label(374,94,'ARTIST B REGION')+line(360,69,360,288,'stroke-width="3"')+
       (!s.ended?artwork(px,180,30,s.artist)+circ(px,180,5,valid?'#222':'white')+circ(px,180,43,'none',valid?'stroke="#333"':'stroke="#555" stroke-dasharray="3 3"')+small(px,240,valid?'Inside region':'Outside region','middle'):big(360,180,'Exhibition ended','middle'))+
       box(42,305,310,61,'EDITING AS','Artist '+(s.artist?'B':'A'),true)+box(368,305,310,61,'PUBLICATION',s.ended?'Layer ended':s.done?'Placement committed':valid?'Allowed':'Blocked · outside region',valid&&!s.ended);
-      c=[btn('artist:0','Artist A',s.artist===0),btn('artist:1','Artist B',s.artist===1),range('regionX','Placement position',0,100,1,s.regionX,'%'),btn('commit','Publish',s.done,s.ended||!valid),btn('end',s.ended?'Exhibition ended':'End exhibition',s.ended,s.ended)];
+      c=[btn('artist:0','Artist A',s.artist===0),btn('artist:1','Artist B',s.artist===1),range('regionX','Placement position',6,94,1,s.regionX,'%'),btn('commit','Publish',s.done,s.ended||!valid),btn('end',s.ended?'Exhibition ended':'End exhibition',s.ended,s.ended)];
       status=s.ended?'The organizer ended this exhibition. Other layers are unaffected.':s.done?'Authorized placement committed.':valid?'The placement origin is within the assigned region.':'The creator cannot commit a placement outside their allocated region.';
     }
     return {body:svg(a,kind+' interactive illustration','0 0 '+W+' '+H),controls:c,status};
@@ -635,9 +635,9 @@ window.addEventListener('hashchange',navigate);
       case'route':s.route=n;s.aligned=false;break;case'align':s.method=n;s.aligned=true;break;case'mode':s.mode=n;break;
       case'learn':s.used[n]=!s.used[n];break;case'mat':s.mat=n;s.saved=false;break;case'clip':s.clip=!s.clip;break;case'save':s.saved=true;break;
       case'publish':s.published=true;s.committedX=s.x;s.committedYaw=s.yaw;break;
-      case'send':if(s.enabled&&s.message.trim()){s.sent=true;s.hidden=false}break;case'hide':if(s.sent)s.hidden=!s.hidden;break;case'delete':s.sent=false;s.hidden=false;break;case'comment':s.enabled=!s.enabled;break;
+      case'send':if(s.enabled&&s.message.trim()){s.sent=true;s.hidden=false;s.sentMessage=s.message}break;case'hide':if(s.sent)s.hidden=!s.hidden;break;case'delete':s.sent=false;s.hidden=false;s.sentMessage='';break;case'comment':s.enabled=!s.enabled;break;
       case'collect':s.collected=true;break;case'stage':if(n===0||s.collected)s.stage=n;break;case'photo':if(s.collected&&s.stage===2)s.photo=true;break;
-      case'layer':s.layers[n]=!s.layers[n];break;case'clear':s.layers=[false,false,false];break;
+      case'viewer':s.viewer=n;break;case'layer':{const list=s.viewer?s.layersB:s.layers;list[n]=!list[n];break}case'clear':if(s.viewer)s.layersB=[false,false,false];else s.layers=[false,false,false];break;
       case'artist':s.artist=n;s.done=false;break;case'commit':if(!s.ended&&(s.artist===0?s.regionX<=50:s.regionX>=50))s.done=true;break;case'end':s.ended=true;s.done=false;break;
     }
     refresh();
