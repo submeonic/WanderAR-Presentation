@@ -250,6 +250,23 @@ dialog h3{font-size:.9em}
 }
 @media print{.vizstage{border:1px solid #999}.vizstage svg{display:block;width:100%;max-height:85mm}.vizcontrols{display:none!important}.vizstatus{font-size:10pt}.book2{grid-template-columns:1fr 1.4fr}.problemgrid,.goalux{display:grid;grid-template-columns:1.2fr .8fr;gap:1em}}
 
+
+/* Research framing and goal hierarchy */
+@media screen{
+.problemgrid.researchframe{grid-template-columns:1.05fr .95fr;align-items:start;gap:3vw}
+.researchframe .stack{gap:.75em}
+.researchframe .question{border-left:3px solid #222;padding-left:.8em;font-size:1.1em;line-height:1.35}
+.goalux.v4{grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);align-items:start;gap:3vw}
+.goalgroup{border-top:2px solid #222;padding:.45em 0 .2em}
+.goalgroup+.goalgroup{margin-top:.7em}
+.goalgroup .grouphead{font-size:var(--small);font-weight:700;letter-spacing:.045em;text-transform:uppercase;margin-bottom:.4em}
+.goalgroup .groupintro{font-size:var(--small);color:#555;margin-bottom:.45em}
+.goalgroup .goalitem{display:block;width:100%;text-align:left;padding:.47em .55em;border:1px solid transparent;border-top-color:#ddd;background:white;border-radius:0;font-size:inherit}
+.goalgroup .goalitem[aria-pressed=true]{background:#eee;color:#171717;border:1px solid #333}
+.goalitem strong{display:block;font-size:.93em;line-height:1.2}.goalitem span{display:block;font-size:var(--small);color:#555;margin-top:.16em;line-height:1.25}
+.goalux.v4 .vizstage{aspect-ratio:720/400}
+}
+@media screen and (max-width:750px),(max-aspect-ratio:6/5){.problemgrid.researchframe,.goalux.v4{grid-template-columns:1fr;gap:18px}.goalgroup .goalitem{padding:.55em}}
 </style></head>
 <body>
 <header><a class="brand" href="#title" aria-label="Wander AR home"><svg width="30" height="32" viewBox="0 0 32 34" aria-hidden="true"><path d="M16 1 30 8 30 25 16 33 2 25 2 8Z" fill="#fff" stroke="currentColor" stroke-width="1.6"/><path d="M2 8 16 15 30 8V25L16 33V15L2 8" fill="currentColor" stroke="currentColor" stroke-width="1.5"/></svg>Wander AR</a><span class="mast">MS-HCI · Design research study</span><nav><button data-do="index" aria-keyshortcuts="i">Contents</button><button data-do="full" aria-label="Toggle fullscreen" title="Fullscreen (F)"><svg viewBox="0 0 22 22" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9V3H9M13 3H19V9M19 13V19H13M9 19H3V13"/></svg></button></nav></header>
@@ -461,9 +478,9 @@ window.addEventListener('hashchange',navigate);
       rect(x+w*.12,y+ht*.24,w*.14,ht*.48,'white')+rect(x+w*.7,y+ht*.22,w*.18,ht*.24,'#dedede')+objects+
       (options.wall?rect(x+w*.41,y+ht*.2,w*.2,ht*.65,'#c5c5c5','stroke="#555"'):'')+'</g>';
   };
-  function sharedCamera(x,y,w,hgt,angle,reaction){
+  function sharedCamera(x,y,w,hgt,angle,reaction,opts={}){
   // Both cameras look at the same fixed world coordinates. Every surface uses the same view and projection transform.
-  const a=angle*Math.PI/180, eye=[2.45*Math.cos(a),1.65,2.45*Math.sin(a)], target=[0,.8,0];
+  const a=angle*Math.PI/180, radius=opts.radius??2.45,eye=opts.eye??[radius*Math.cos(a),opts.height??1.65,radius*Math.sin(a)],target=opts.target??[0,.8,0];
   const dot=(a,b)=>a.reduce((v,n,i)=>v+n*b[i],0);
   const sub=(a,b)=>a.map((n,i)=>n-b[i]);
   const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
@@ -487,20 +504,49 @@ window.addEventListener('hashchange',navigate);
   b+=poly([[-X,0,-Z],[X,0,-Z],[X,0,Z],[-X,0,Z]],'#e6e6e6');
   for(let i=-3;i<=3;i++){b+=edge([i,0,-Z],[i,0,Z],'#bbb');b+=edge([-X,0,i],[X,0,i],'#bbb')}
   const depth=ps=>ps.reduce((v,p)=>v+cam(p)[2],0)/ps.length;
-  walls.sort((a,b)=>depth(b.ps)-depth(a.ps)).forEach(wall=>{b+=poly(wall.ps,wall.fill,'#999')+wall.detail()});
-  // Same cube pose and synchronized reaction in world space, not a screen-space sprite.
-  const q=.54, base=.23+reaction*.38, theta=(25+reaction*65)*Math.PI/180;
-  const verts=[[-q,0,-q],[q,0,-q],[q,0,q],[-q,0,q],[-q,2*q,-q],[q,2*q,-q],[q,2*q,q],[-q,2*q,q]].map(([u,v,z])=>[u*Math.cos(theta)-z*Math.sin(theta),base+v,u*Math.sin(theta)+z*Math.cos(theta)]);
-  b+=poly([[-.8,.012,-.8],[.8,.012,-.8],[.8,.012,.8],[-.8,.012,.8]],'#c6c6c6','#999',.5);
-  const faces=[[[0,1,5,4],'#5b5b5b'],[[1,2,6,5],'#aaa'],[[2,3,7,6],'#737373'],[[3,0,4,7],'#ddd'],[[4,5,6,7],'#fff'],[[0,3,2,1],'#888']].map(([i,fill])=>({ps:i.map(j=>verts[j]),fill}));
-  faces.sort((a,b)=>depth(b.ps)-depth(a.ps)).forEach(face=>{b+=poly(face.ps,face.fill,'#222',1.1)});
+  if(!opts.open)walls.sort((a,b)=>depth(b.ps)-depth(a.ps)).forEach(wall=>{b+=poly(wall.ps,wall.fill,'#999')+wall.detail()});
+  // All meshes, placement geometry and guides share the same camera transform.
+  const all=[];
+  function cuboid(o){
+    const q=o.size??.54,qz=o.depth??q,ht=o.h??q*2,base=o.y??.23,theta=(o.yaw??25)*Math.PI/180,c=Math.cos(theta),sn=Math.sin(theta),cx=o.x??0,cz=o.z??0;
+    const vs=[[-q,0,-qz],[q,0,-qz],[q,0,qz],[-q,0,qz],[-q,ht,-qz],[q,ht,-qz],[q,ht,qz],[-q,ht,qz]].map(([u,v,z])=>[cx+u*c-z*sn,base+v,cz+u*sn+z*c]);
+    const palette=o.palette??['#5b5b5b','#aaa','#737373','#ddd','#fff','#888'];
+    [[[0,1,5,4],0],[[1,2,6,5],1],[[2,3,7,6],2],[[3,0,4,7],3],[[4,5,6,7],4],[[0,3,2,1],5]].forEach(([ix,i])=>all.push({ps:ix.map(j=>vs[j]),fill:palette[i],stroke:o.stroke??'#222',sw:o.sw??1.1}));
+  }
+  function piece(o){
+    if(o.kind==='tower'){
+      cuboid({...o,size:(o.size??.5)*.52,depth:(o.size??.5)*.52,h:(o.h??1.15),yaw:o.yaw??20});
+      cuboid({...o,x:(o.x??0)+.35,z:(o.z??0)-.18,size:(o.size??.5)*.33,h:(o.h??1.15)*.65,yaw:(o.yaw??20)+35,palette:['#999','#ddd','#555','#aaa','#fff','#777']});
+    }else if(o.kind==='arch'){
+      const q=o.size??.54,ht=o.h??1.28,base=o.y??.16,cx=o.x??0,cz=o.z??0;
+      cuboid({...o,x:cx-q*.75,y:base,size:q*.19,depth:q*.3,h:ht,yaw:0});
+      cuboid({...o,x:cx+q*.75,y:base,size:q*.19,depth:q*.3,h:ht,yaw:0});
+      cuboid({...o,x:cx,y:base+ht-q*.28,size:q*.95,depth:q*.3,h:q*.38,yaw:0});
+    }else cuboid(o);
+  }
+  if(opts.regions){
+    for(const g of opts.regions){const [l,r]=g.bounds,z=2.6,yy=.018;
+      b+=poly([[l,yy,-z],[r,yy,-z],[r,yy,z],[l,yy,z]],g.active?'#c9c9c9':'#eeeeee','#777',1);
+      for(const zz of [-z,z]){b+=edge([l,yy,zz],[l,1.65,zz],'#555',1);b+=edge([r,yy,zz],[r,1.65,zz],'#555',1);b+=edge([l,1.65,zz],[r,1.65,zz],'#555',1)}
+      for(const xx of [l,r])b+=edge([xx,1.65,-z],[xx,1.65,z],'#555',1);
+    }
+  }
+  if(opts.home){
+    cuboid({x:-1.5,z:-1.5,y:0,size:.82,depth:.4,h:.6,yaw:0,palette:['#bbb','#aaa','#ccc','#999','#ddd','#aaa'],stroke:'#888'});
+    cuboid({x:1.7,z:-1.7,y:0,size:.5,depth:.5,h:.78,yaw:0,palette:['#aaa','#bbb','#ccc','#aaa','#eee','#999'],stroke:'#888'});
+  }
+  const objects=opts.objects??[{x:0,z:0,size:.54,y:.23+reaction*.38,yaw:25+reaction*65}];
+  for(const o of objects){if(o.pad!==false){const cx=o.x??0,cz=o.z??0,q=(o.size??.54)*1.4;b+=poly([[cx-q,.012,cz-q],[cx+q,.012,cz-q],[cx+q,.012,cz+q],[cx-q,.012,cz+q]],'#c6c6c6','#999',.5)}piece(o)}
+  if(opts.partition&&opts.occlusion!==false){cuboid({x:-.15,z:.35,y:0,size:.9,depth:.055,h:1.85,yaw:0,palette:['#bdbdbd','#aaa','#bbb','#aaa','#ddd','#bbb'],stroke:'#666'})}
+  all.sort((a,b)=>depth(b.ps)-depth(a.ps)).forEach(face=>{b+=poly(face.ps,face.fill,face.stroke,face.sw)});
+  if(opts.partition&&opts.occlusion===false){const z=.35;b+=edge([-1.05,0,z],[-1.05,1.85,z],'#777',1.3)+edge([.75,0,z],[.75,1.85,z],'#777',1.3)+edge([-1.05,1.85,z],[.75,1.85,z],'#777',1.3)}
   return b+'</svg>';
 }
   const screenPhone=(x,y,w,ht,title,art,sub)=>rect(x,y,w,ht,'#292929')+rect(x+6,y+10,w-12,ht-20,'white')+label(x+w/2,y-10,title,'middle')+art+small(x+w/2,y+ht+18,sub,'middle')+line(x+w*.37,y+ht-5,x+w*.63,y+ht-5,'stroke="white" stroke-width="2"');
   const btn=(key,t,active=false,disabled=false)=>`<button data-viz="${h(key)}" ${active?'aria-pressed="true"':''} ${disabled?'disabled':''}>${h(t)}</button>`;
   const range=(key,t,min,max,step,value,suffix='')=>`<label class="rangebox"><span>${h(t)}</span><input type="range" data-vrange="${key}" min="${min}" max="${max}" step="${step}" value="${value}" aria-label="${h(t)}"><output data-out="${key}">${h(value+suffix)}</output></label>`;
   const controls=(arr,kind)=>arr.join('')+btn('reset','Reset');
-  const state=()=>({compare:1,goal:0,depth:70,occ:true,walk:0,pin:0,joined:false,qr:false,angle:0,t:0,active:false,route:0,method:0,aligned:false,mode:0,obj:0,used:[false,false],scale:1,yaw:0,mat:0,clip:false,saved:false,view:0,x:50,published:false,committedX:35,committedYaw:0,sent:false,inbox:false,hidden:false,enabled:true,message:'I loved finding this here.',sentMessage:'',collected:false,stage:0,photo:false,layers:[true,false,false],layersB:[false,true,false],viewer:0,artist:0,regionX:25,done:false,ended:false});
+  const state=()=>({compare:0,goal:0,depth:70,occ:true,walk:0,pin:0,joined:false,qr:false,angle:0,orbit:65,t:0,active:false,route:0,method:0,aligned:false,mode:0,obj:0,used:[false,false],scale:1,yaw:0,mat:0,clip:false,saved:false,view:0,x:50,published:false,committedX:35,committedYaw:0,sent:false,inbox:false,hidden:false,enabled:true,message:'I loved finding this here.',sentMessage:'',collected:false,stage:0,photo:false,layers:[true,false,false],layersB:[false,true,false],viewer:0,artist:0,regionX:25,done:false,ended:false});
   empty=state;
   let animToken=0;
   const ids=['place','discover','shared','entry','learn','asset','studio','feedback','collect','layers','govern'];
@@ -510,8 +556,8 @@ window.addEventListener('hashchange',navigate);
     shared:'Change a visitor’s viewpoint, trigger a shared reaction, or scrub its timeline.',
     entry:'Select an entry route, establish alignment, then choose how to view.',
     learn:'Tap either sculpture to discover a consistent interaction cue.',
-    asset:'Set the asset’s scale, orientation, material and animation before saving.',
-    studio:'Move a draft in either authoring view, then publish it to both.',
+    asset:'Orbit the preview separately from asset orientation, then calibrate and save.',
+    studio:'Move a draft remotely, inspect it from another angle, then publish to the in-situ view.',
     feedback:'Send a response, open the artist inbox, and manage feedback.',
     collect:'Collect an encounter, open the Sticker Book, and display the work locally.',
     layers:'Select exhibitions independently; compare what different visitors choose.',
@@ -520,39 +566,46 @@ window.addEventListener('hashchange',navigate);
   function draw(kind,s){
     let a='',c=[],status='';
     if(kind==='problem'){
-      const shared=s.compare===1,discover=s.compare===2;
-      a=label(24,25,'WHERE DIGITAL WORK IS EXPERIENCED')+hot('compare:0','Personal screen',rect(24,42,208,54,(!shared&&!discover)?'#ddd':'white','class="hit"')+big(37,66,'Personal screen')+small(37,85,'Individual attention'))+
-      hot('compare:1','Shared place',rect(256,42,208,54,shared?'#ddd':'white','class="hit"')+big(269,66,'Shared place')+small(269,85,'Common attention'))+
-      hot('compare:2','Discovery',rect(488,42,208,54,discover?'#ddd':'white','class="hit"')+big(501,66,'Discovery')+small(501,85,'Unexpected encounters'));
-      if(shared){
-        a+=plan(26,119,668,255)+artwork(360,238,43,1)+person(176,247,1.25)+person(544,247,1.25)+line(176,197,322,230,dash)+line(544,197,398,230,dash)+circ(360,238,78,'none',dash)+label(176,315,'Visitor A','middle')+label(544,315,'Visitor B','middle')+label(360,347,'ONE WORK · ONE PLACE · TWO VIEWS','middle');
-        status='Shared attention can support conversation and a common experience without separating people from the physical setting.';
-      }else if(discover){
-        a+=rect(26,119,668,255,'#eee')+path('M50 300 Q180 135 290 280 T660 168','stroke="white" stroke-width="45"')+path('M50 300 Q180 135 290 280 T660 168',dash)+person(131,264,.9)+person(465,236,.9)+mark(290,280,'1',true)+mark(660,168,'2')+rect(312,132,122,78,'white')+label(324,155,'Invitation')+small(324,177,'Artwork nearby')+arrow(375,210,310,263)+label(360,354,'MOVEMENT → AWARENESS → ENCOUNTER','middle');
-        status='A place can become an invitation to explore. Discovery must be legible before a person commits to participation.';
-      }else{
-        a+=frame(26,119,322,255,'PERSON A')+frame(372,119,322,255,'PERSON B')+person(90,260,1.25)+person(436,260,1.25)+screenPhone(150,165,132,143,'',artwork(216,236,32,1),'')+screenPhone(496,165,132,143,'',artwork(562,236,32,1),'')+label(187,348,'Separate context','middle')+label(533,348,'Separate context','middle');
-        status='Digital work can be seen independently, but its spatial setting and the social relationship are not necessarily shared.';
-      }
-      c=[btn('compare:0','Personal screen',s.compare===0),btn('compare:1','Shared place',shared),btn('compare:2','Discovery',discover)];
+      const lenses=[
+        ['Visitor','Notice · understand · engage','What makes an unfamiliar digital experience inviting, understandable and worth participating in?'],
+        ['Creator','Create · prepare · exhibit','What is lost between creating a work and exhibiting it in its intended physical context?'],
+        ['Organizer','Allocate · support · govern','How can a shared place accommodate creative expression while respecting its existing uses and stakeholders?']
+      ];
+      const x=[120,360,600],selected=s.compare;
+      a=label(24,24,'FROM DIGITAL WORK TO A PUBLIC ENCOUNTER')+
+      frame(21,43,678,172,'A real place · three perspectives')+
+      sharedCamera(32,81,656,123,70,0,{height:2.0,target:[0,.8,0],radius:2.9,objects:[{x:-.75,z:-.2,kind:'arch',size:.56,y:.1,h:1.15},{x:.85,z:-.5,size:.42,y:.25,yaw:25}]})+
+      [0,1,2].map(i=>hot('compare:'+i,lenses[i][0],rect(21+i*229,233,220,82,selected===i?'#dedede':'white','class="hit"')+big(35+i*229,259,lenses[i][0])+small(35+i*229,284,lenses[i][1])+small(35+i*229,301,selected===i?'Selected research perspective':'Select to explore'))).join('')+
+      line(x[selected],215,x[selected],233,'stroke="#222" stroke-width="2"')+
+      rect(21,330,678,52,'white')+label(35,351,'RESEARCH QUESTION')+small(35,370,['How do people notice and participate?','How do creators realize their intentions?','How do stakeholders share and manage space?'][selected]);
+      c=lenses.map((l,i)=>btn('compare:'+i,l[0],selected===i));
+      status=lenses[selected][2];
     }else if(kind==='goals'){
-      const pts=[[360,87],[175,205],[545,205]];
-      a=label(24,24,'EXPERIENTIAL GOALS')+path('M360 87 L175 205 H545 Z','fill="#f1f1f1" stroke="#999"')+
-      pts.map(([x,y],i)=>hot('goal:'+i,G[i][0],circ(x,y,47,s.goal===i?'#222':'white','class="hit"')+`<text x="${x}" y="${y+5}" fill="${s.goal===i?'white':'#222'}" font-size="15" font-weight="bold" text-anchor="middle" stroke="none">${['People','Wonder','Place'][i]}</text>`)).join('')+
-      circ(360,170,32,'white')+txt(360,175,'Wander',13,'middle',700)+label(24,277,'ENABLING GOALS')+
-      [0,1,2].map(i=>hot('goal:'+(i+3),G[i+3][0],rect(24+i*226,292,220,72,s.goal===i+3?'#222':'white','class="hit"')+`<text x="${134+i*226}" y="323" font-size="15" font-weight="bold" text-anchor="middle" fill="${s.goal===i+3?'white':'#222'}" stroke="none">${['Participation','Authoring','Agency & trust'][i]}</text>`+`<text x="${134+i*226}" y="344" font-size="11" text-anchor="middle" fill="${s.goal===i+3?'white':'#555'}" stroke="none">${['Accessible entry','Low floor, high ceiling','Voluntary control'][i]}</text>`)).join('');
-      status=G[s.goal][0]+': '+G[s.goal][1];
+      const g=s.goal;
+      const goalNames=['Co-presence','Discovery','Place','Participation','Authoring','Agency & trust'];
+      const scenes=[
+        ()=>screenPhone(45,64,140,218,'Visitor A',sharedCamera(55,86,120,166,220,0),'')+screenPhone(535,64,140,218,'Visitor B',sharedCamera(545,86,120,166,55,0),'')+rect(226,83,268,178,'white')+grid(226,83,268,178,6)+artwork(360,173,30)+person(264,225,.8)+person(457,225,.8)+line(264,191,360,173,dash)+line(457,191,360,173,dash)+label(360,241,'One shared encounter','middle'),
+        ()=>rect(24,52,672,232,'#eee')+path('M30 222 Q145 60 269 212 T486 121 T690 174','stroke="white" stroke-width="38"')+path('M30 222 Q145 60 269 212 T486 121 T690 174',dash)+person(113,193,.8)+mark(269,212,'1',true)+mark(486,121,'2')+mark(657,173,'3')+rect(310,78,148,53,'white')+label(322,99,'An unexpected work')+small(322,117,'Follow your curiosity'),
+        ()=>sharedCamera(24,52,672,232,65,0,{radius:2.9,height:1.9,target:[0,.9,0],objects:[{kind:'arch',x:0,z:-.25,size:.83,y:.04,h:1.5}]})+rect(33,62,154,28,'white')+label(43,81,'Artwork in context'),
+        ()=>[0,1,2].map(i=>box(24+i*228,69,214,57,['Notice','Enter','Experience'][i],['Visible invitation','Phone-first access','Shared physical context'][i],i===1)).join('')+arrow(238,97,252,97)+arrow(466,97,480,97)+sharedCamera(24,144,672,140,75,0,{radius:3.1,objects:[{size:.6,y:.3}]})+rect(36,152,155,27,'white')+label(45,170,'No headset required'),
+        ()=>frame(24,52,324,232,'Prepare remotely')+sharedCamera(34,86,304,185,220,0,{open:true,height:3.6,radius:4.7,objects:[{x:.3,z:.2,y:.2,kind:'tower'}]})+frame(372,52,324,232,'Place in person')+sharedCamera(382,86,304,185,65,0,{objects:[{x:.3,z:.2,y:.2,kind:'tower'}]}),
+        ()=>frame(24,52,672,232,'Same place · voluntary participation')+sharedCamera(34,86,652,186,85,0,{objects:[{x:-.9,z:0,kind:'tower',size:.55},{x:.95,z:.1,kind:'arch',size:.55}]})+rect(45,96,158,58,'white')+label(55,116,'Community  ✓')+small(55,136,'Exhibition  ○')
+      ];
+      const related=[[3,5],[3],[4],[0,1],[2],[0,2]][g];
+      a=label(24,25,'DESIGN INTENT · '+goalNames[g])+scenes[g]()+label(24,308,g<3?'ENABLED BY':'SUPPORTS')+
+      related.map((v,i)=>hot('goal:'+v,G[v][0],rect(24+i*228,321,214,50,'#eee','class="hit"')+label(36+i*228,350,goalNames[v]))).join('');
+      const statements=['Shared attention to the same work, without losing awareness of each other.','Encounter a work through curiosity and movement, not just a search for a known destination.','The physical surroundings are part of the meaning of the work.','Approachable invitations, familiar devices and alternatives to compulsory equipment.','A casual creator can place a work in situ; an advanced creator can compose remotely.','People and organizers choose what they participate in and what is published.'];
+      status=statements[g];
       c=[];
     }else if(kind==='place'){
-      const yy=325-s.depth*2.25, blocked=s.depth>(325-207)/2.25&&s.occ, size=37-(s.depth*.15);
-      a=frame(18,18,336,364,'FLOOR PLAN · WORLD POSITION')+plan(35,65,302,295)+line(35,207,207,207,'stroke="#444" stroke-width="14"')+rect(207,201,130,12,'white','stroke="none"')+small(47,194,'Physical partition')+
-      person(151,334,.65)+line(151,307,151,yy,dash)+circ(151,yy,13,'#ddd')+artwork(151,yy,17,0,0,0,25)+label(170,yy-17,'Artwork')+small(175,344,'Visitor')+
+      const z=1.55-(s.depth-8)/87*3.1, yy=212-z*54,blocked=z<.35&&s.occ;
+      a=frame(18,18,336,364,'FLOOR PLAN · WORLD POSITION')+plan(35,65,302,295)+line(112,193,239,193,'stroke="#444" stroke-width="9"')+small(46,177,'Physical partition')+
+      person(174,336,.64)+line(174,308,174,yy,dash)+rect(162,yy-11,24,22,'#888')+label(190,yy-15,'Artwork')+small(196,344,'Visitor')+
       frame(372,18,330,364,'VISITOR VIEW · SAME ROOM')+
-      perspective(388,64,298,274,blocked?artwork(537,207,size*1.6,0,0,0,25):'',{wall:true})+(!blocked?artwork(537,207,size*1.6,0,0,0,25):'')+
-      (s.occ?small(537,357,blocked?'Hidden behind physical structure':'Visible in front of physical structure','middle'):small(537,357,'No static depth: work draws through wall','middle'));
-      if(!s.occ)a+=rect(510,119,53,174,'none',dash);
-      c=[range('depth','Artwork depth',8,95,1,s.depth,'%'),btn('occ','Physical occlusion',s.occ)];
-      status=blocked?'The object remains in its physical position. The partition correctly obscures it from this viewpoint.':s.occ?'The artwork is in front of the partition and is visible.':'Without physical occlusion, a digital work can appear through a real obstruction.';
+      sharedCamera(387,62,300,277,90,0,{eye:[0,1.55,2.8],target:[0,.85,0],objects:[{x:-.15,z:z,size:.36,y:.26,yaw:25}],partition:true,occlusion:s.occ})+
+      small(537,358,s.occ?(blocked?'Artwork behind physical partition':'Artwork in front of partition'):'Physical depth disabled','middle');
+      c=[range('depth','Move artwork through the room',8,95,1,s.depth,'%'),btn('occ','Physical occlusion',s.occ)];
+      status=blocked?'The cube occupies a fixed physical coordinate. A wall between it and the visitor correctly hides it.':s.occ?'The cube is in front of the partition and is visible.':'The cube can appear through a real obstruction when physical occlusion is disabled.';
     }else if(kind==='discover'){
       const pts=[[154,106],[357,206],[578,105]], names=['Gallery','Courtyard','Library'], desc=['Student sculptures','Outdoor digital trail','Architectural works'];
       const wx=60+s.walk*5.8,wy=205+Math.sin(s.walk*.062)*55;
@@ -586,25 +639,26 @@ window.addEventListener('hashchange',navigate);
       status=!s.aligned?'Choose an experience, then independently align to the place. The physical marker is optional.':s.mode===0?'Phone-first entry: the same experience is now available in handheld AR.':'The same placement and interaction model supports alternate viewing modes.';
     }else if(kind==='learn'){
       a=label(20,24,'ONE INTERACTION LANGUAGE · DIFFERENT ARTISTIC RESPONSES')+
-      [0,1].map(i=>{const x=20+i*344,sel=s.used[i];return hot('learn:'+i,'Interact with artwork '+(i+1),rect(x,42,336,333,'white','class="hit"')+label(x+16,67,['KINETIC SCULPTURE','LIGHT INSTALLATION'][i])+perspective(x+13,82,310,212,artwork(x+168,178-(sel?15:0),sel?55:45,i+1,sel?1:0,sel?1:0,sel?35:0))+
+      [0,1].map(i=>{const x=20+i*344,sel=s.used[i];return hot('learn:'+i,'Interact with artwork '+(i+1),rect(x,42,336,333,'white','class="hit"')+label(x+16,67,['KINETIC SCULPTURE','LIGHT INSTALLATION'][i])+sharedCamera(x+13,82,310,212,s.orbit+(i?35:0),0,{objects:[{kind:i?'arch':'tower',size:sel?.7:.56,y:sel?.46:.16,h:sel?1.55:1.1,yaw:sel?75:20}]})+
       circ(x+168,179,66,'none','stroke="#777" stroke-dasharray="5 4"')+mark(x+168,248,'+',sel)+rect(x+55,308,226,39,sel?'#ddd':'#222')+`<text x="${x+168}" y="332" stroke="none" text-anchor="middle" font-size="14" fill="${sel?'#222':'white'}">${sel?'Response activated':'Tap to interact'}</text>`);}).join('');
-      c=[btn('learn:0','Interact with sculpture',s.used[0]),btn('learn:1','Interact with light',s.used[1])];
+      c=[range('orbit','Viewpoint',0,360,1,s.orbit,'°'),btn('learn:0','Interact with sculpture',s.used[0]),btn('learn:1','Interact with light',s.used[1])];
       status=s.used.every(Boolean)?'Both artworks use the same discoverable action, but each has its own authored response.':s.used.some(Boolean)?'You learned the interaction cue. Try the other work without learning a new control.':'The same visible cue invites interaction with either artwork.';
     }else if(kind==='asset'){
-      a=frame(18,18,684,364,'ASSET STUDIO · sculpture.glb')+rect(32,62,424,239,'#f8f8f8')+grid(32,62,424,239,9)+line(45,274,440,274,'stroke="#777"')+person(92,239,.8)+small(92,292,'Human scale','middle')+artwork(265,179,52*s.scale,0,s.clip?1:0,s.mat,s.yaw)+line(265,179,345,179,'stroke-width="2.5"')+line(265,179,265,87,'stroke-width="2.5"')+small(350,183,'X')+small(270,82,'Y')+
+      a=frame(18,18,684,364,'ASSET STUDIO · sculpture.glb')+sharedCamera(32,62,424,239,s.orbit,0,{open:true,height:2.3,radius:4.6,target:[0,1,0],objects:[{size:.54*s.scale,y:s.clip?.55:.06,yaw:s.yaw+(s.clip?35:0),palette:s.mat===1?['#ddd','#eee','#ccc','#ddd','#fff','#aaa']:s.mat===2?['#999','#aaa','#777','#ddd','#eee','#999']:undefined},{x:1.35,z:.1,y:0,size:.18,depth:.18,h:1.7,yaw:0,pad:false,palette:['#ddd','#ccc','#bbb','#eee','#ddd','#ccc'],stroke:'#888'}]})+rect(40,70,113,23,'white')+small(47,86,'1.7 m reference')+
       rect(470,62,218,239,'white')+label(483,84,'CONFIGURATION')+small(483,111,'Scale')+big(675,112,s.scale.toFixed(1)+'×','end')+line(483,124,675,124,'stroke="#ccc"')+small(483,146,'Orientation')+big(675,147,s.yaw+'°','end')+line(483,158,675,158,'stroke="#ccc"')+small(483,180,'Material')+label(675,180,['PBR','Emissive','Cutout'][s.mat],'end')+line(483,192,675,192,'stroke="#ccc"')+small(483,215,'Animation')+label(675,215,s.clip?'One-shot':'Idle','end')+rect(483,245,192,36,s.saved?'#ddd':'#222')+`<text x="579" y="268" fill="${s.saved?'#222':'white'}" font-size="13" font-weight="bold" stroke="none" text-anchor="middle">${s.saved?'Calibration saved':'Save calibration'}</text>`+
       box(32,316,204,51,'SOURCE','Immutable GLB')+arrow(236,340,260,340)+box(260,316,204,51,'CONFIGURATION',s.saved?'Saved metadata':'Draft metadata',s.saved)+arrow(464,340,488,340)+box(488,316,200,51,'INSTANCES','Independent placements');
-      c=[range('scale','Scale',.5,1.7,.1,s.scale,'×'),range('yaw','Orientation',0,360,15,s.yaw,'°'),...['PBR','Emissive','Cutout'].map((t,i)=>btn('mat:'+i,t,s.mat===i)),btn('clip','Preview one-shot',s.clip),btn('save',s.saved?'Saved':'Save calibration',s.saved)];
+      c=[range('orbit','Preview camera',0,360,1,s.orbit,'°'),range('scale','Scale',.5,1.7,.1,s.scale,'×'),range('yaw','Asset orientation',0,360,15,s.yaw,'°'),...['PBR','Emissive','Cutout'].map((t,i)=>btn('mat:'+i,t,s.mat===i)),btn('clip','Preview one-shot',s.clip),btn('save',s.saved?'Saved':'Save calibration',s.saved)];
       status=s.saved?'Configuration saved independently of source geometry. The asset is ready for reusable placement.':'Calibrate against human scale and verify materials and animation before placing the asset.';
     }else if(kind==='studio'){
-      const x1=64+s.x*2.05, px=443+s.x*1.9,cx=443+s.committedX*1.9;
-      a=frame(18,18,334,282,'SPATIAL STUDIO · REMOTE')+plan(31,61,308,222)+artwork(x1,169,32,0,0,0,s.yaw)+line(x1-41,169,x1+41,169,'stroke-width="2.5"')+line(x1,127,x1,210,'stroke-width="2.5"')+small(42,270,s.published?'Published placement':'Draft placement')+
-      frame(368,18,334,282,'IN-SITU AR · SAME ZONE')+perspective(381,61,308,222,artwork(px,177,32,0,0,0,s.yaw))+small(393,270,s.published?'Published placement':'Draft preview')+
-      rect(18,313,684,70,'white')+label(31,335,'SHARED PLACEMENT RECORD')+small(31,359,'X '+(s.committedX/10).toFixed(1)+' m  ·  yaw '+s.committedYaw+'°')+artwork(cx,347,16,0,0,0,s.committedYaw)+rect(542,326,145,42,s.published?'#ddd':'#222')+`<text x="614" y="352" fill="${s.published?'#222':'white'}" stroke="none" font-size="13" text-anchor="middle">${s.published?'Published':'Publish draft'}</text>`;
-      c=[range('x','Placement X',0,100,1,s.x,'%'),range('yaw','Rotation',0,360,15,s.yaw,'°'),btn('publish','Publish placement',s.published)];
-      status=s.published?'One committed placement is now shared across remote and native authoring.':'Both workflows edit the same type of placement. The committed record stays unchanged until publication.';
+      const wx=(s.x-50)/25,wc=(s.committedX-50)/25;
+      const draft=[{x:wx,z:0,size:.45,y:.08,yaw:s.yaw,kind:'tower'}], committed=[{x:wc,z:0,size:.45,y:.08,yaw:s.committedYaw,kind:'tower'}];
+      a=frame(18,18,334,282,'SPATIAL STUDIO · REMOTE')+sharedCamera(31,61,308,209,s.orbit,0,{open:true,height:4.2,radius:5.6,target:[0,.6,0],objects:draft})+rect(40,69,108,24,'white')+small(49,86,s.published?'Published':'Draft')+
+      frame(368,18,334,282,'IN-SITU AR · PUBLISHED VIEW')+sharedCamera(381,61,308,209,65,0,{objects:committed})+rect(390,69,116,24,'white')+small(399,86,'Published state')+
+      rect(18,313,684,70,'white')+label(31,335,'SHARED PLACEMENT RECORD')+small(31,359,'X '+wc.toFixed(1)+' m  ·  yaw '+s.committedYaw+'°')+rect(542,326,145,42,s.published?'#ddd':'#222')+`<text x="614" y="352" fill="${s.published?'#222':'white'}" stroke="none" font-size="13" text-anchor="middle">${s.published?'Published':'Publish draft'}</text>`;
+      c=[range('orbit','Studio camera',0,360,1,s.orbit,'°'),range('x','Placement X',0,100,1,s.x,'%'),range('yaw','Rotation',0,360,15,s.yaw,'°'),btn('publish','Publish placement',s.published)];
+      status=s.published?'One committed placement appears in both remote and native views of the same environment.':'Move the draft in Spatial Studio. The visitor continues to see the previous committed placement until you publish.';
     }else if(kind==='feedback'){
-      a=frame(18,18,334,364,'VISITOR · ENCOUNTER')+artwork(185,121,42,1)+label(185,182,'Sculpture · Artist A','middle')+rect(32,200,306,100,'white')+small(45,222,s.enabled?'Leave a response':'Comments are disabled')+small(45,249,s.enabled?s.message.slice(0,35):'The artist controls participation.')+small(45,272,s.enabled?s.message.slice(35,70):'')+rect(32,317,306,40,s.enabled?'#222':'#ddd')+`<text x="185" y="343" fill="${s.enabled?'white':'#555'}" stroke="none" font-size="14" text-anchor="middle">${s.sent?'Response sent':'Send feedback'}</text>`+
+      a=frame(18,18,334,364,'VISITOR · ENCOUNTER')+sharedCamera(37,57,296,117,70,0,{objects:[{kind:'arch',size:.56,y:.1,h:1.25}]})+label(185,193,'Sculpture · Artist A','middle')+rect(32,200,306,100,'white')+small(45,222,s.enabled?'Leave a response':'Comments are disabled')+small(45,249,s.enabled?s.message.slice(0,35):'The artist controls participation.')+small(45,272,s.enabled?s.message.slice(35,70):'')+rect(32,317,306,40,s.enabled?'#222':'#ddd')+`<text x="185" y="343" fill="${s.enabled?'white':'#555'}" stroke="none" font-size="14" text-anchor="middle">${s.sent?'Response sent':'Send feedback'}</text>`+
       frame(368,18,334,364,'ARTIST · FEEDBACK INBOX')+label(383,78,'SCULPTURE')+small(383,103,s.enabled?'Comments enabled':'Comments disabled')+
       rect(383,123,304,140,'white')+small(397,147,s.sent?(s.hidden?'Hidden response':'New visitor response'):'No responses yet')+
       (s.sent&&!s.hidden?small(397,178,s.sentMessage.slice(0,36))+small(397,200,s.sentMessage.slice(36,72)):small(397,178,s.hidden?'Removed from normal view':'Responses appear here'))+small(397,239,'Encounter · Gallery')+
@@ -613,26 +667,26 @@ window.addEventListener('hashchange',navigate);
       status=!s.enabled?'The artist has disabled new comments.':s.hidden?'The artist hid this response.':s.sent?'The response goes to the creator inbox, not a public chat.':'Optional one-way feedback strengthens the relationship between visitor and artist.';
     }else if(kind==='collect'){
       a=label(20,25,'FROM SITUATED ENCOUNTER TO PERSONAL MEMORY')+
-      [0,1,2].map(i=>{const x=20+i*228,sel=s.stage===i;return hot('stage:'+i,['Encounter','Sticker Book','Private AR'][i],rect(x,42,214,282,sel?'#e5e5e5':'white','class="hit"')+label(x+107,65,['01 · ENCOUNTER','02 · STICKER BOOK','03 · PRIVATE AR'][i],'middle')+(i===0?perspective(x+12,80,190,178,artwork(x+107,168,40,1)):i===1?rect(x+30,86,154,150,'white')+(s.collected?artwork(x+107,159,36,1)+mark(x+165,102,'✓',true):small(x+107,160,'Empty collection','middle')):s.collected?perspective(x+12,80,190,178,artwork(x+107,171,35,1)):small(x+107,169,'Collect first','middle'))+label(x+107,281,s.collected||i===0?'Sculpture · Artist A':'—','middle')+small(x+107,304,['In the gallery','Creator attribution','Local-only display'][i],'middle'));}).join('')+
+      [0,1,2].map(i=>{const x=20+i*228,sel=s.stage===i;return hot('stage:'+i,['Encounter','Sticker Book','Private AR'][i],rect(x,42,214,282,sel?'#e5e5e5':'white','class="hit"')+label(x+107,65,['01 · ENCOUNTER','02 · STICKER BOOK','03 · PRIVATE AR'][i],'middle')+(i===0?sharedCamera(x+12,80,190,178,75,0,{objects:[{kind:'arch',size:.55,y:.1,h:1.2}]}):i===1?rect(x+30,86,154,150,'white')+(s.collected?sharedCamera(x+38,94,138,132,s.orbit,0,{open:true,radius:3.6,height:2.25,objects:[{kind:'arch',size:.55,y:.1,h:1.2,pad:false}]})+mark(x+165,102,'✓',true):small(x+107,160,'Empty collection','middle')):s.collected?sharedCamera(x+12,80,190,178,s.orbit,0,{home:true,objects:[{kind:'arch',size:.55,y:.1,h:1.2}]}):small(x+107,169,'Collect first','middle'))+label(x+107,281,s.collected||i===0?'Sculpture · Artist A':'—','middle')+small(x+107,304,['In the gallery','Creator attribution','Local-only display'][i],'middle'));}).join('')+
       rect(20,337,670,43,'white')+label(33,363,s.photo?'PHOTO CAPTURED · YOUR MEMORY':s.collected?'COLLECTED · ARTIST A RETAINS AUTHORSHIP':'COLLECT THE ARTWORK TO CONTINUE');
-      c=[btn('collect',s.collected?'Collected':'Collect artwork',s.collected),btn('stage:1','Sticker Book',s.stage===1,!s.collected),btn('stage:2','Private AR',s.stage===2,!s.collected),btn('photo','Take photo',s.photo,!s.collected||s.stage!==2)];
+      c=[btn('collect',s.collected?'Collected':'Collect artwork',s.collected),btn('stage:1','Sticker Book',s.stage===1,!s.collected),btn('stage:2','Private AR',s.stage===2,!s.collected),btn('photo','Take photo',s.photo,!s.collected||s.stage!==2),range('orbit','Personal view',0,360,1,s.orbit,'°')];
       status=s.photo?'The encounter becomes a personal memory, with creator attribution preserved.':s.collected?'Collection gives the visitor personal display rights, not permission to republish the artist’s work.':'Collect an opted-in work after encountering it in place.';
     }else if(kind==='layers'){
-      const names=['Community','Student exhibit','Guided tour'];const chosen=s.viewer?s.layersB:s.layers;
-      a=frame(18,18,684,364,'ONE PHYSICAL LOCATION · MULTIPLE EXPERIENCES')+
-      plan(35,63,650,259)+small(48,87,'Gallery')+rect(282,77,155,55,'#eee')+small(359,109,'Physical architecture','middle')+
-      [0,1,2].map(i=>chosen[i]?artwork(155+i*205,196,44,i)+mark(155+i*205,268,String(i+1),true)+label(155+i*205,298,names[i],'middle'):'').join('')+
+      const names=['Community','Student exhibit','Guided tour'],chosen=s.viewer?s.layersB:s.layers;
+      const pieces=[{x:-1.15,z:-.25,kind:'tower',size:.48,y:.08},{x:.9,z:-.2,kind:'arch',size:.5,y:.08,h:1.1},{x:.1,z:1.1,size:.36,y:.22,yaw:45}];
+      a=frame(18,18,334,306,'VISITOR A · SAME ROOM')+sharedCamera(30,61,310,247,s.orbit,0,{objects:pieces.filter((_,i)=>s.layers[i])})+
+      frame(368,18,334,306,'VISITOR B · SAME ROOM')+sharedCamera(380,61,310,247,s.orbit,0,{objects:pieces.filter((_,i)=>s.layersB[i])})+
       [0,1,2].map(i=>hot('layer:'+i,names[i],rect(34+i*219,337,211,34,chosen[i]?'#ddd':'white','class="hit"')+label(45+i*219,359,(chosen[i]?'✓  ':'○  ')+names[i]))).join('');
-      c=[btn('viewer:0','Visitor A',s.viewer===0),btn('viewer:1','Visitor B',s.viewer===1),...names.map((t,i)=>btn('layer:'+i,t,chosen[i])),btn('clear','Hide all')];
-      status=chosen.some(Boolean)?'Visitor '+(s.viewer?'B':'A')+' sees: '+names.filter((_,i)=>chosen[i]).join(', ')+'. The other visitor keeps their own choices.':'All digital layers are hidden for this visitor; the physical location remains unchanged.';
+      c=[btn('viewer:0','Edit visitor A',s.viewer===0),btn('viewer:1','Edit visitor B',s.viewer===1),...names.map((t,i)=>btn('layer:'+i,t,chosen[i])),btn('clear','Hide all'),range('orbit','Compare room viewpoint',0,360,1,s.orbit,'°')];
+      status='Visitor '+(s.viewer?'B':'A')+' controls their own layers. Both views retain the same physical landmarks.';
     }else if(kind==='govern'){
-      const px=42+s.regionX*6.36, valid=s.artist===0?s.regionX<=50:s.regionX>=50;
+      const wx=(s.regionX-50)/17,valid=s.artist===0?s.regionX<=50:s.regionX>=50;
       a=frame(18,18,684,364,'ORGANIZER · ALLOCATE EXHIBITION SPACE')+
-      rect(42,69,318,219,s.artist===0?'#e3e3e3':'white','stroke-dasharray="7 4"')+rect(360,69,318,219,s.artist===1?'#e3e3e3':'white','stroke-dasharray="7 4"')+grid(42,69,636,219,10)+label(56,94,'ARTIST A REGION')+label(374,94,'ARTIST B REGION')+line(360,69,360,288,'stroke-width="3"')+
-      (!s.ended?artwork(px,180,30,s.artist)+circ(px,180,5,valid?'#222':'white')+circ(px,180,43,'none',valid?'stroke="#333"':'stroke="#555" stroke-dasharray="3 3"')+small(px,240,valid?'Inside region':'Outside region','middle'):big(360,180,'Exhibition ended','middle'))+
+      sharedCamera(32,60,656,232,s.orbit,0,{open:true,radius:5.8,height:4.7,target:[0,.55,0],regions:[{bounds:[-3.1,0],active:s.artist===0},{bounds:[0,3.1],active:s.artist===1}],objects:s.ended?[]:[{x:wx,z:0,kind:s.artist?'arch':'tower',size:.45,y:.08,pad:false,stroke:valid?'#222':'#777'}]})+
+      rect(44,70,144,27,'white')+label(54,88,'Artist A region')+rect(532,70,144,27,'white')+label(542,88,'Artist B region')+
       box(42,305,310,61,'EDITING AS','Artist '+(s.artist?'B':'A'),true)+box(368,305,310,61,'PUBLICATION',s.ended?'Layer ended':s.done?'Placement committed':valid?'Allowed':'Blocked · outside region',valid&&!s.ended);
-      c=[btn('artist:0','Artist A',s.artist===0),btn('artist:1','Artist B',s.artist===1),range('regionX','Placement position',6,94,1,s.regionX,'%'),btn('commit','Publish',s.done,s.ended||!valid),btn('end',s.ended?'Exhibition ended':'End exhibition',s.ended,s.ended)];
-      status=s.ended?'The organizer ended this exhibition. Other layers are unaffected.':s.done?'Authorized placement committed.':valid?'The placement origin is within the assigned region.':'The creator cannot commit a placement outside their allocated region.';
+      c=[btn('artist:0','Artist A',s.artist===0),btn('artist:1','Artist B',s.artist===1),range('regionX','Placement position',6,94,1,s.regionX,'%'),range('orbit','Inspect volume',0,360,1,s.orbit,'°'),btn('commit','Publish',s.done,s.ended||!valid),btn('end',s.ended?'Exhibition ended':'End exhibition',s.ended,s.ended)];
+      status=s.ended?'The organizer ended this exhibition. Other layers are unaffected.':s.done?'Authorized placement committed.':valid?'The placement origin is within the assigned 3D region.':'The creator cannot commit a placement outside their allocated region.';
     }
     return {body:svg(a,kind+' interactive illustration','0 0 '+W+' '+H),controls:c,status};
   }
@@ -648,8 +702,8 @@ window.addEventListener('hashchange',navigate);
     el.querySelector('.vizstatus').textContent=v.status;
     if(full)el.querySelector('.vizcontrols').innerHTML=controls(v.controls,el.dataset.kind);
   }
-  problem=function(){return head('01 / Problem space','Digital work can be experienced together, in place.')+'<div class="problemgrid">'+component('problem')+'<div class="stack"><h2>What do we need to understand?</h2>'+['User expectations & friction','Organizational systems & co-presence','Spatial engagement & discovery','Governance & constraints'].map((t,i)=>'<div class="tile"><span class="code">RQ'+(i+1)+'</span><strong>'+h(t)+'</strong></div>').join('')+button('rq','Read research questions')+'</div></div>'};
-  goals=function(){return head('01 / Core & enabling goals','Three relationships. Three conditions for participation.')+'<div class="goalux">'+component('goals')+'<div class="goalgrid">'+G.map((g,i)=>'<div class="tile"><div class="label">'+(i<3?['People','Discovery','Place'][i]:'Enabling goal')+'</div><h2><button data-viz="goal:'+i+'" aria-pressed="'+(data.goal===i)+'">'+h(g[0])+'</button></h2>'+note(g[1])+'</div>').join('')+'</div></div>'};
+  problem=function(){return head('01 / Problem space','What does it take to make digital work a shared experience in a real place?')+'<div class="problemgrid researchframe">'+component('problem')+'<div class="stack"><p class="question">The challenge is not just displaying digital content. It is bringing people, creative work and the conditions of a real place together.</p><h2>What we need to understand</h2>'+['User expectations & friction','Organizational systems & co-presence','Spatial engagement & discovery','Governance & constraints'].map((t,i)=>'<div class="tile"><span class="code">RQ'+(i+1)+'</span><strong>'+h(t)+'</strong></div>').join('')+button('rq','Read research questions')+'</div></div>'};
+  goals=function(){const group=(from,title,sub)=>'<section class="goalgroup"><div class="grouphead">'+title+'</div><p class="groupintro">'+sub+'</p>'+G.slice(from,from+3).map((g,i)=>'<button class="goalitem" data-viz="goal:'+(from+i)+'" aria-pressed="'+(data.goal===from+i)+'"><strong>'+h(g[0])+'</strong><span>'+h(g[1])+'</span></button>').join('')+'</section>';return head('01 / Design goals','What we want to enable, and what makes it possible.')+'<div class="goalux v4"><div>'+group(0,'Experiential goals','Our relationships with people, the unknown and place.')+group(3,'Enabling goals','The conditions that let those experiences happen.')+'</div>'+component('goals')+'</div>'};
   flip=function(i){const f=F[i];return head('07 / Design interaction flipbook · '+pad(i+1)+' / '+pad(F.length),f.title)+'<div class="book2"><div class="stack"><p class="large">'+h(f.desc)+'</p><div class="rule"><div class="label">Design implications</div>'+f.di.map(d=>'<div class="tile"><span class="code">DI'+pad(d+1)+'</span><strong>'+h(D[d][0])+'</strong></div>').join('')+chips(f.di,'d')+'</div><div class="rule"><div class="label">Try it</div>'+note(hints[f.kind])+'</div></div><div class="leaf">'+component(f.kind)+'</div></div>'};
   render=function(focus=false){
     $('#screen').innerHTML='<section class="slide">'+content(idx)+'</section>';
@@ -664,10 +718,10 @@ window.addEventListener('hashchange',navigate);
   }
   function dispatch(key){
     let [k,v]=key.split(':'),n=+v,s=data;
-    if(k==='reset'){animToken++;data=state();refresh();if(currentKind()==='goals')document.querySelectorAll('.goalgrid [data-viz]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.viz==='goal:0'));return}
+    if(k==='reset'){animToken++;data=state();refresh();if(currentKind()==='goals')document.querySelectorAll('.goalgroup [data-viz]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.viz==='goal:0'));return}
     if(k==='react'){startReaction();return}
     switch(k){
-      case'compare':s.compare=n;break;case'goal':s.goal=n;document.querySelectorAll('.goalgrid [data-viz]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.viz===key)));break;
+      case'compare':s.compare=n;break;case'goal':s.goal=n;document.querySelectorAll('.goalgroup [data-viz]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.viz===key)));break;
       case'occ':s.occ=!s.occ;break;case'pin':s.pin=n;s.qr=false;s.joined=false;break;case'qr':s.qr=!s.qr;s.joined=false;break;case'join':s.joined=!s.joined;break;
       case'idle':animToken++;s.active=false;s.t=0;break;
       case'route':s.route=n;s.aligned=false;break;case'align':s.method=n;s.aligned=true;break;case'mode':s.mode=n;break;
@@ -683,7 +737,7 @@ window.addEventListener('hashchange',navigate);
   document.addEventListener('click',e=>{const b=e.target.closest('[data-viz]');if(!b||b.disabled||!document.querySelector('#screen').contains(b))return;const key=b.dataset.viz;dispatch(key);if(!b.isConnected){const next=[...document.querySelectorAll('#screen [data-viz]')].find(x=>x.dataset.viz===key&&!x.disabled);next?.focus({preventScroll:true})}});
   document.addEventListener('input',e=>{
     const key=e.target.dataset.vrange;
-    if(key){if(key==='t'){animToken++;data.active=true}data[key]=+e.target.value;if(currentKind()==='asset')data.saved=false;if(currentKind()==='studio')data.published=false;if(currentKind()==='govern')data.done=false;refresh(false);const out=document.querySelector(`[data-out="${key}"]`);if(out)out.textContent=e.target.value+({angle:'°',yaw:'°',scale:'×'}[key]||'%');}
+    if(key){if(key==='t'){animToken++;data.active=true}data[key]=+e.target.value;if(key!=='orbit'){if(currentKind()==='asset')data.saved=false;if(currentKind()==='studio')data.published=false;if(currentKind()==='govern')data.done=false;}refresh(false);const out=document.querySelector(`[data-out="${key}"]`);if(out)out.textContent=e.target.value+({angle:'°',orbit:'°',yaw:'°',scale:'×'}[key]||'%');}
     if(e.target.hasAttribute('data-message')){data.message=e.target.value;refresh(false);const send=document.querySelector('[data-viz="send"]');if(send)send.disabled=!data.enabled||!data.message.trim()}
   });
   document.addEventListener('change',e=>{if(e.target.dataset.vrange){const key=e.target.dataset.vrange;refresh();document.querySelector(`[data-vrange="${key}"]`)?.focus({preventScroll:true})}});
