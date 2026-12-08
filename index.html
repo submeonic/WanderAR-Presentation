@@ -485,9 +485,9 @@ window.addEventListener('hashchange',navigate);
   const sub=(a,b)=>a.map((n,i)=>n-b[i]);
   const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
   const unit=v=>{const m=Math.hypot(...v);return v.map(n=>n/m)};
-  const fwd=unit(sub(target,eye)), right=unit(cross([0,1,0],fwd)), up=cross(fwd,right);
+  const fwd=unit(sub(target,eye)), right=unit(cross(fwd,[0,1,0])), up=cross(right,fwd);
   const cam=p=>{const v=sub(p,eye);return [dot(v,right),dot(v,up),dot(v,fwd)]};
-  const near=.16, focal=w*.76, proj=p=>[w/2+focal*p[0]/p[2],hgt/2-focal*p[1]/p[2]];
+  const near=.16, focal=Math.min(w*.76,hgt*1.1), proj=p=>[w/2+focal*p[0]/p[2],hgt/2-focal*p[1]/p[2]];
   const intersection=(a,b)=>{const t=(near-a[2])/(b[2]-a[2]);return a.map((n,i)=>n+(b[i]-n)*t)};
   const clip=ps=>{const out=[];for(let i=0;i<ps.length;i++){const a=ps[i],b=ps[(i+1)%ps.length],ia=a[2]>=near,ib=b[2]>=near;if(ia)out.push(a);if(ia!==ib)out.push(intersection(a,b))}return out};
   const point=p=>proj(p).map(n=>n.toFixed(2)).join(',');
@@ -537,9 +537,14 @@ window.addEventListener('hashchange',navigate);
   }
   const objects=opts.objects??[{x:0,z:0,size:.54,y:.23+reaction*.38,yaw:25+reaction*65}];
   for(const o of objects){if(o.pad!==false){const cx=o.x??0,cz=o.z??0,q=(o.size??.54)*1.4;b+=poly([[cx-q,.012,cz-q],[cx+q,.012,cz-q],[cx+q,.012,cz+q],[cx-q,.012,cz+q]],'#c6c6c6','#999',.5)}piece(o)}
-  if(opts.partition&&opts.occlusion!==false){cuboid({x:-.15,z:.35,y:0,size:.9,depth:.055,h:1.85,yaw:0,palette:['#bdbdbd','#aaa','#bbb','#aaa','#ddd','#bbb'],stroke:'#666'})}
+  if(opts.partition){
+    const start=all.length;
+    cuboid({x:-.15,z:.35,y:0,size:.9,depth:.055,h:1.85,yaw:0,palette:['#bdbdbd','#aaa','#bbb','#aaa','#ddd','#bbb'],stroke:'#666'});
+    if(opts.occlusion===false){const wall=all.splice(start);wall.sort((a,b)=>depth(b.ps)-depth(a.ps)).forEach(face=>{b+=poly(face.ps,face.fill,face.stroke,face.sw)})}
+  }
   all.sort((a,b)=>depth(b.ps)-depth(a.ps)).forEach(face=>{b+=poly(face.ps,face.fill,face.stroke,face.sw)});
-  if(opts.partition&&opts.occlusion===false){const z=.35;b+=edge([-1.05,0,z],[-1.05,1.85,z],'#777',1.3)+edge([.75,0,z],[.75,1.85,z],'#777',1.3)+edge([-1.05,1.85,z],[.75,1.85,z],'#777',1.3)}
+  if(opts.regions){for(const g of opts.regions){const q=cam([(g.bounds[0]+g.bounds[1])/2,1.72,0]);if(q[2]>near){const [u,v]=proj(q);if(u>32&&u<w-32&&v>12&&v<hgt-12)b+=`<rect x="${u-29}" y="${v-11}" width="58" height="18" rx="2" fill="white" stroke="#555"/><text x="${u}" y="${v+2}" font-size="10" font-family="Arial,sans-serif" text-anchor="middle" stroke="none" fill="#222">${g.active?'Active · ':''}${g.bounds[0]<0?'A':'B'}</text>`}}}
+
   return b+'</svg>';
 }
   const screenPhone=(x,y,w,ht,title,art,sub)=>rect(x,y,w,ht,'#292929')+rect(x+6,y+10,w-12,ht-20,'white')+label(x+w/2,y-10,title,'middle')+art+small(x+w/2,y+ht+18,sub,'middle')+line(x+w*.37,y+ht-5,x+w*.63,y+ht-5,'stroke="white" stroke-width="2"');
@@ -612,7 +617,7 @@ window.addEventListener('hashchange',navigate);
       a=frame(18,18,684,364,'DISCOVER NEARBY EXPERIENCES')+rect(32,59,656,225,'#f2f2f2')+path('M32 125 H688 M110 59 L190 284 M480 59 L415 284 M32 244 L688 158','stroke="#ccc" stroke-width="27"')+path('M32 125 H688 M110 59 L190 284 M480 59 L415 284 M32 244 L688 158','stroke="white" stroke-width="19"')+
       path('M60 205 Q200 265 350 205 T640 201',dash)+circ(wx,wy,33,'#ddd','stroke="#aaa"')+circ(wx,wy,8,'#222')+small(wx,wy+25,'You','middle')+
       pts.map(([x,y],i)=>hot('pin:'+i,names[i],circ(x,y,21,s.pin===i?'#222':'white','class="hit"')+`<text x="${x}" y="${y+5}" fill="${s.pin===i?'white':'#222'}" stroke="none" text-anchor="middle" font-size="14">${i+1}</text>`+label(x,y-27,names[i],'middle'))).join('')+
-      rect(32,296,656,68,'white')+artwork(72,330,21,s.pin)+big(110,321,s.qr?'QR link · '+names[s.pin]:names[s.pin])+small(110,344,desc[s.pin])+
+      rect(32,296,656,68,'white')+sharedCamera(40,302,70,56,70+s.pin*55,0,{open:true,radius:3.8,height:2.3,objects:[{kind:['tower','arch','cube'][s.pin],size:.55,y:.08}]})+big(120,321,s.qr?'QR link · '+names[s.pin]:names[s.pin])+small(120,344,desc[s.pin])+
       rect(537,311,132,38,s.joined?'#ddd':'#222')+`<text x="603" y="335" fill="${s.joined?'#222':'white'}" font-size="13" text-anchor="middle" stroke="none">${s.joined?'Selected':'Explore →'}</text>`;
       c=[range('walk','Walk through campus',0,100,1,s.walk,'%'),...names.map((n,i)=>btn('pin:'+i,n,s.pin===i)),btn('qr','QR invitation',s.qr),btn('join',s.joined?'Leave preview':'Explore',s.joined)];
       status=s.joined?'Experience selected. Precise alignment happens next, independently of discovery.':s.qr?'A physical invitation can open this experience directly.':'Choose a nearby experience or encounter an invitation while wandering.';
@@ -634,7 +639,7 @@ window.addEventListener('hashchange',navigate);
     }else if(kind==='entry'){
       a=label(20,26,'ENTRY ROUTE')+hot('route:0','Map',box(20,39,210,63,'01 · Nearby map','Choose a location',s.route===0))+hot('route:1','QR link',box(20,113,210,63,'01 · QR link','Open a specific experience',s.route===1))+
       arrow(230,s.route===0?71:145,267,107)+box(267,76,195,63,'02 · Align',s.aligned?(s.method?'Marker pose':'VPS pose'):'Select localization',s.aligned)+arrow(462,107,490,107)+box(490,76,210,63,'03 · Experience',s.aligned?'Ready to enter':'Waiting for alignment',s.aligned)+
-      label(20,216,'VIEWING MODE')+[0,1,2].map(i=>hot('mode:'+i,['Handheld','Immersive phone','Future headset'][i],rect(20+i*228,230,214,145,s.mode===i?'#ddd':'white','class="hit"')+(i===0?screenPhone(100+i*228,245,55,88,'',artwork(127+i*228,289,14,1),''):i===1?rect(62+i*228,266,130,65,'white')+circ(98+i*228,299,20)+circ(156+i*228,299,20):rect(64+i*228,265,126,60,'#444')+rect(75+i*228,275,104,34,'#eee'))+label(127+i*228,353,['Handheld','Immersive phone','Future headset'][i],'middle'))).join('');
+      label(20,216,'VIEWING MODE')+[0,1,2].map(i=>hot('mode:'+i,['Handheld','Immersive phone','Future headset'][i],rect(20+i*228,230,214,145,s.mode===i?'#ddd':'white','class="hit"')+(i===0?screenPhone(91,242,72,94,'',sharedCamera(99,255,56,66,65,0,{objects:s.aligned?[{kind:'arch',size:.56,y:.12}]:[]}),''):i===1?rect(62+i*228,255,130,81,'#333')+sharedCamera(67+i*228,264,58,63,64,0,{eye:[1.02,1.65,2.24],objects:s.aligned?[{kind:'arch',size:.56,y:.12}]:[]})+sharedCamera(129+i*228,264,58,63,66,0,{eye:[1.12,1.65,2.20],objects:s.aligned?[{kind:'arch',size:.56,y:.12}]:[]}):rect(64+i*228,255,126,81,'#333')+sharedCamera(71+i*228,264,112,63,65,0,{objects:s.aligned?[{kind:'arch',size:.56,y:.12}]:[]}))+label(127+i*228,353,['Handheld','Immersive phone','Future headset'][i],'middle'))).join('');
       c=[btn('route:0','Map',s.route===0),btn('route:1','QR link',s.route===1),btn('align:0','Visual localization',s.aligned&&s.method===0),btn('align:1','Marker fallback',s.aligned&&s.method===1),...['Handheld','Immersive phone','Future headset'].map((t,i)=>btn('mode:'+i,t,s.mode===i))];
       status=!s.aligned?'Choose an experience, then independently align to the place. The physical marker is optional.':s.mode===0?'Phone-first entry: the same experience is now available in handheld AR.':'The same placement and interaction model supports alternate viewing modes.';
     }else if(kind==='learn'){
@@ -683,7 +688,7 @@ window.addEventListener('hashchange',navigate);
       const wx=(s.regionX-50)/17,valid=s.artist===0?s.regionX<=50:s.regionX>=50;
       a=frame(18,18,684,364,'ORGANIZER · ALLOCATE EXHIBITION SPACE')+
       sharedCamera(32,60,656,232,s.orbit,0,{open:true,radius:5.8,height:4.7,target:[0,.55,0],regions:[{bounds:[-3.1,0],active:s.artist===0},{bounds:[0,3.1],active:s.artist===1}],objects:s.ended?[]:[{x:wx,z:0,kind:s.artist?'arch':'tower',size:.45,y:.08,pad:false,stroke:valid?'#222':'#777'}]})+
-      rect(44,70,144,27,'white')+label(54,88,'Artist A region')+rect(532,70,144,27,'white')+label(542,88,'Artist B region')+
+      
       box(42,305,310,61,'EDITING AS','Artist '+(s.artist?'B':'A'),true)+box(368,305,310,61,'PUBLICATION',s.ended?'Layer ended':s.done?'Placement committed':valid?'Allowed':'Blocked · outside region',valid&&!s.ended);
       c=[btn('artist:0','Artist A',s.artist===0),btn('artist:1','Artist B',s.artist===1),range('regionX','Placement position',6,94,1,s.regionX,'%'),range('orbit','Inspect volume',0,360,1,s.orbit,'°'),btn('commit','Publish',s.done,s.ended||!valid),btn('end',s.ended?'Exhibition ended':'End exhibition',s.ended,s.ended)];
       status=s.ended?'The organizer ended this exhibition. Other layers are unaffected.':s.done?'Authorized placement committed.':valid?'The placement origin is within the assigned 3D region.':'The creator cannot commit a placement outside their allocated region.';
